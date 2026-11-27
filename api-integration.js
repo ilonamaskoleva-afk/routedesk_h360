@@ -26,6 +26,42 @@ async function checkAPIConnection() {
     return false;
 }
 
+async function apiGetExecutors() {
+    if (!authToken) return null;
+
+    try {
+        const response = await fetch(`${API_BASE}/api/analytics/executors`, {
+            headers: { Authorization: `Bearer ${authToken}` }
+        });
+        if (!response.ok) throw new Error(`Ошибка загрузки скоринга исполнителей (${response.status})`);
+        return await response.json();
+    } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
+        console.error('Загрузка скоринга исполнителей не удалась:', error);
+        return null;
+    }
+}
+
+async function apiGetProblemInsights(days = 90) {
+    if (!authToken) return null;
+
+    try {
+        const response = await fetch(`${API_BASE}/api/analytics/problems?days=${encodeURIComponent(days)}`, {
+            headers: { Authorization: `Bearer ${authToken}` }
+        });
+        if (!response.ok) throw new Error(`Ошибка загрузки повторяющихся проблем (${response.status})`);
+        return await response.json();
+    } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
+        console.error('Загрузка повторяющихся проблем не удалась:', error);
+        return null;
+    }
+}
+
 // Авторизация
 async function apiLogin(email, password) {
     lastApiError = '';
@@ -57,6 +93,10 @@ async function apiLogin(email, password) {
         console.error('Ошибка входа:', error);
         return false;
     }
+}
+
+async function apiAcceptTicket(ticketId) {
+    return apiAssignTicket(ticketId);
 }
 
 // Загрузка информации о пользователе
@@ -114,6 +154,12 @@ function updateUIForRole(role) {
 
 // AI-классификация через API
 async function apiClassify(text) {
+    lastApiError = '';
+    if (!authToken) {
+        lastApiError = 'Для классификации через сервер сначала войдите в систему.';
+        return null;
+    }
+
     try {
         const response = await fetch(`${API_BASE}/api/classify`, {
             method: 'POST',
@@ -124,9 +170,15 @@ async function apiClassify(text) {
             body: JSON.stringify({ text })
         });
         
-        if (!response.ok) throw new Error('Ошибка классификации');
+        if (!response.ok) {
+            const body = await response.json().catch(() => ({}));
+            throw new Error(body.detail || `Backend вернул HTTP ${response.status} при классификации.`);
+        }
         return await response.json();
     } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
         console.error('AI-классификация не удалась:', error);
         return null;
     }
@@ -134,7 +186,10 @@ async function apiClassify(text) {
 
 // Создание заявки через API
 async function apiCreateTicket(description, priority, useAi = true, category = null) {
-    if (!authToken) return null;
+    if (!authToken) {
+        lastApiError = 'Для сохранения заявки сначала войдите в систему.';
+        return null;
+    }
     
     try {
         const response = await fetch(`${API_BASE}/api/tickets`, {
@@ -146,9 +201,15 @@ async function apiCreateTicket(description, priority, useAi = true, category = n
             body: JSON.stringify({ description, priority, use_ai: useAi, category })
         });
         
-        if (!response.ok) throw new Error('Ошибка создания заявки');
+        if (!response.ok) {
+            const body = await response.json().catch(() => ({}));
+            throw new Error(body.detail || `Backend вернул HTTP ${response.status}.`);
+        }
         return await response.json();
     } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
         console.error('Создание заявки не удалось:', error);
         return null;
     }
@@ -156,23 +217,29 @@ async function apiCreateTicket(description, priority, useAi = true, category = n
 
 // Загрузка заявок пользователя
 async function apiGetTickets() {
-    if (!authToken) return null;
+    if (!authToken) {
+        lastApiError = 'Для загрузки заявок сначала войдите в систему.';
+        return null;
+    }
     
     try {
         const response = await fetch(`${API_BASE}/api/tickets`, {
             headers: { 'Authorization': `Bearer ${authToken}` }
         });
         
-        if (!response.ok) throw new Error('Ошибка загрузки');
+        if (!response.ok) throw new Error(`Backend вернул HTTP ${response.status} при загрузке заявок.`);
         return await response.json();
     } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
         console.error('Загрузка заявок не удалась:', error);
         return null;
     }
 }
 
 // Принятие заявки исполнителем
-async function apiAcceptTicket(ticketId) {
+async function apiAssignTicket(ticketId, assigneeId = null) {
     if (!authToken) return false;
     
     try {
@@ -182,7 +249,10 @@ async function apiAcceptTicket(ticketId) {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${authToken}`
             },
-            body: JSON.stringify({ reason: 'Принята в работу' })
+            body: JSON.stringify({
+                reason: assigneeId === null ? 'Принята в работу' : 'Назначена руководителем',
+                assignee_id: assigneeId
+            })
         });
         
         return response.ok;
@@ -246,6 +316,9 @@ async function apiGetAnalytics() {
         if (!response.ok) throw new Error('Ошибка загрузки аналитики');
         return await response.json();
     } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
         console.error('Загрузка аналитики не удалась:', error);
         return null;
     }
@@ -261,6 +334,9 @@ async function apiGetDepartments() {
         if (!response.ok) throw new Error(`Ошибка загрузки подразделений (${response.status})`);
         return await response.json();
     } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
         console.error('Загрузка аналитики подразделений не удалась:', error);
         return null;
     }
@@ -277,6 +353,50 @@ async function apiGetActivity(days = 7) {
         return await response.json();
     } catch (error) {
         console.error('Загрузка динамики не удалась:', error);
+        return null;
+    }
+}
+
+async function apiGetNotifications(unreadOnly = false) {
+    if (!authToken) {
+        lastApiError = 'Для просмотра уведомлений сначала войдите в систему.';
+        return null;
+    }
+
+    try {
+        const query = unreadOnly ? '?unread_only=true' : '';
+        const response = await fetch(`${API_BASE}/api/notifications${query}`, {
+            headers: { Authorization: `Bearer ${authToken}` }
+        });
+        if (!response.ok) throw new Error(`Backend вернул HTTP ${response.status} при загрузке уведомлений.`);
+        return await response.json();
+    } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
+        console.error('Загрузка уведомлений не удалась:', error);
+        return null;
+    }
+}
+
+async function apiMarkNotificationRead(notificationId) {
+    if (!authToken) {
+        lastApiError = 'Для изменения уведомления сначала войдите в систему.';
+        return null;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/api/notifications/${encodeURIComponent(notificationId)}/read`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${authToken}` }
+        });
+        if (!response.ok) throw new Error(`Backend вернул HTTP ${response.status} при обновлении уведомления.`);
+        return await response.json();
+    } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
+        console.error('Обновление уведомления не удалось:', error);
         return null;
     }
 }
@@ -306,11 +426,16 @@ window.RouteDeskAPI = {
     createTicket: apiCreateTicket,
     getTickets: apiGetTickets,
     acceptTicket: apiAcceptTicket,
+    assignTicket: apiAssignTicket,
     rerouteTicket: apiRerouteTicket,
     resolveTicket: apiResolveTicket,
     getAnalytics: apiGetAnalytics,
     getDepartments: apiGetDepartments,
     getActivity: apiGetActivity,
+    getExecutors: apiGetExecutors,
+    getProblemInsights: apiGetProblemInsights,
+    getNotifications: apiGetNotifications,
+    markNotificationRead: apiMarkNotificationRead,
     getCurrentUser: () => currentUser,
     getLastError: () => lastApiError,
     logout: apiLogout,

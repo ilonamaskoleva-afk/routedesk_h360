@@ -4,7 +4,7 @@ from backend.app.database import Base, engine, SessionLocal
 from backend.app.models.entities import User, Department
 from backend.app.core.security import hash_password
 from backend.app.core.config import settings
-from backend.app.routers import auth, classification, tickets, analytics
+from backend.app.routers import auth, classification, tickets, analytics, notifications
 
 app = FastAPI(title="RouteDesk API", version="0.1.0",
               description="MVP backend for internal request classification and routing")
@@ -12,10 +12,10 @@ app = FastAPI(title="RouteDesk API", version="0.1.0",
 # CORS - разрешаем запросы с фронтенда
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # В продакшене заменить на конкретный домен
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=settings.cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 @app.on_event("startup")
@@ -57,3 +57,4 @@ app.include_router(auth.router)
 app.include_router(classification.router)
 app.include_router(tickets.router)
 app.include_router(analytics.router)
+app.include_router(notifications.router)

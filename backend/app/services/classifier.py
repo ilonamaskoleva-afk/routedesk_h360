@@ -42,7 +42,7 @@ def classify_text(text: str, mode: str | None = None) -> dict[str, Any]:
         try:
             from backend.app.services.smart_classifier import classify_smart
             result = classify_smart(text)
-        except (ImportError, OSError, RuntimeError) as exc:
+        except (ImportError, OSError, RuntimeError, ValueError) as exc:
             raise ClassifierError(f"Transformer classifier could not be loaded: {exc}") from exc
     elif selected_mode == "baseline":
         result = _baseline(text)

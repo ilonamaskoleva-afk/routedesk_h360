@@ -1,22 +1,62 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy import and_, or_
 from backend.app.database import get_db
-from backend.app.models.entities import User, Ticket, TicketHistory, Department, AIPrediction
+from backend.app.models.entities import User, Ticket, TicketHistory, Department, AIPrediction, Notification
 from backend.app.schemas.dto import TicketCreate, TicketOut, TicketAction, TicketReroute
 from backend.app.core.security import get_current_user, require_roles
 from backend.app.services.classifier import classify_text, ClassifierError, CATEGORIES
+from backend.app.services.dispatch import recommend_executor
 
 router = APIRouter(prefix="/api/tickets", tags=["tickets"])
 
 
-def ticket_to_out(t: Ticket):
+def ticket_to_out(t: Ticket, recommended_assignee: dict | None = None):
     return TicketOut(
         id=t.id, description=t.description, category=t.category, priority=t.priority,
         status=t.status, department=t.department.name if t.department else None,
         confidence=t.confidence, author_id=t.author_id, assignee_id=t.assignee_id,
+        recommended_assignee=recommended_assignee,
         created_at=t.created_at, resolved_at=t.resolved_at
     )
+
+def notify_department(db: Session, ticket: Ticket, department: Department, event_type: str, message: str):
+    recipients = db.query(User).filter(or_(
+        and_(User.role == "executor", User.department_id == department.id),
+        and_(User.role == "manager", or_(
+            User.department_id == department.id,
+            User.department_id.is_(None),
+        )),
+    )).all()
+    for recipient in recipients:
+        if recipient.id != ticket.author_id:
+            db.add(Notification(
+                user_id=recipient.id,
+                ticket_id=ticket.id,
+                event_type=event_type,
+                message=message,
+            ))
+
+
+def notify_author(db: Session, ticket: Ticket, event_type: str, message: str):
+    db.add(Notification(
+        user_id=ticket.author_id,
+        ticket_id=ticket.id,
+        event_type=event_type,
+        message=message,
+    ))
+
+
+def notify_assignee(db: Session, ticket: Ticket, assignee_id: int):
+    if assignee_id != ticket.author_id:
+        db.add(Notification(
+            user_id=assignee_id,
+            ticket_id=ticket.id,
+            event_type="ticket_assigned",
+            message=f"Вам назначена заявка №{ticket.id}.",
+        ))
+
 
 @router.post("", response_model=TicketOut)
 def create_ticket(data: TicketCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -52,6 +92,14 @@ def create_ticket(data: TicketCreate, user: User = Depends(get_current_user), db
         if prediction and prediction["category"] != data.category:
             details += f"; AI предложил: {prediction['category']}"
     db.add(TicketHistory(ticket_id=ticket.id, actor_id=user.id, event_type="created", details=details))
+    if department:
+        notify_department(
+            db,
+            ticket,
+            department,
+            "ticket_created",
+            f"Новая заявка №{ticket.id} направлена в подразделение «{department.name}».",
+        )
     if prediction:
         db.add(AIPrediction(ticket_id=ticket.id, text_hash=prediction["text_hash"],
             predicted_category=prediction["category"], confidence=prediction["confidence"], model_name=prediction["model_name"]))
@@ -60,7 +108,7 @@ def create_ticket(data: TicketCreate, user: User = Depends(get_current_user), db
                 details=f"Предварительно направлена: {department.name}"))
     db.commit()
     db.refresh(ticket)
-    return ticket_to_out(ticket)
+    return ticket_to_out(ticket, recommend_executor(db, ticket.department_id))
 
 @router.get("", response_model=list[TicketOut])
 def list_tickets(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -69,24 +117,55 @@ def list_tickets(user: User = Depends(get_current_user), db: Session = Depends(g
         query = query.filter(Ticket.author_id == user.id)
     elif user.role == "executor":
         query = query.filter(Ticket.department_id == user.department_id)
-    return [ticket_to_out(t) for t in query.order_by(Ticket.created_at.desc()).all()]
+    tickets = query.order_by(Ticket.created_at.desc()).all()
+    recommendations = {}
+    if user.role == "manager":
+        for department_id in {ticket.department_id for ticket in tickets if ticket.department_id}:
+            recommendations[department_id] = recommend_executor(db, department_id)
+    return [
+        ticket_to_out(ticket, recommendations.get(ticket.department_id))
+        for ticket in tickets
+    ]
 
 @router.get("/{ticket_id}", response_model=TicketOut)
 def get_ticket(ticket_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     t = db.get(Ticket, ticket_id)
     if not t:
         raise HTTPException(status_code=404, detail="Ticket not found")
-    return ticket_to_out(t)
+    recommendation = recommend_executor(db, t.department_id) if user.role == "manager" else None
+    return ticket_to_out(t, recommendation)
 
 @router.post("/{ticket_id}/assign", response_model=TicketOut)
 def assign(ticket_id: int, data: TicketAction, user: User = Depends(require_roles("executor", "manager")), db: Session = Depends(get_db)):
     t = db.get(Ticket, ticket_id)
     if not t: raise HTTPException(status_code=404, detail="Ticket not found")
-    t.assignee_id = user.id
+    if t.status == "resolved":
+        raise HTTPException(status_code=409, detail="Resolved tickets cannot be assigned")
+    if user.role == "executor":
+        if t.department_id != user.department_id:
+            raise HTTPException(status_code=403, detail="Ticket belongs to another department")
+        if data.assignee_id is not None and data.assignee_id != user.id:
+            raise HTTPException(status_code=403, detail="Executors can only accept tickets for themselves")
+        assignee_id = user.id
+    else:
+        assignee_id = data.assignee_id
+        if assignee_id is None:
+            recommendation = recommend_executor(db, t.department_id)
+            assignee_id = recommendation["executor_id"] if recommendation else None
+        assignee = db.get(User, assignee_id) if assignee_id is not None else None
+        if not assignee or assignee.role != "executor" or assignee.department_id != t.department_id:
+            raise HTTPException(status_code=422, detail="Choose an executor in the ticket's department")
+    t.assignee_id = assignee_id
     t.status = "in_progress"
-    db.add(TicketHistory(ticket_id=t.id, actor_id=user.id, event_type="assigned", details=data.reason or "Принята в работу"))
+    assignee = db.get(User, assignee_id)
+    details = data.reason or "Принята в работу"
+    if user.role == "manager":
+        details = f"Назначена руководителем: {assignee.full_name}"
+    db.add(TicketHistory(ticket_id=t.id, actor_id=user.id, event_type="assigned", details=details))
+    notify_author(db, t, "ticket_assigned", f"Заявка №{t.id} принята в работу.")
+    notify_assignee(db, t, assignee_id)
     db.commit(); db.refresh(t)
-    return ticket_to_out(t)
+    return ticket_to_out(t, recommend_executor(db, t.department_id) if user.role == "manager" else None)
 
 
 @router.post("/{ticket_id}/reroute", response_model=TicketOut)
@@ -124,6 +203,14 @@ def reroute(
         event_type="rerouted",
         details=f"{previous_department} → {department.name}; причина: {data.reason}",
     ))
+    notify_author(db, ticket, "ticket_rerouted", f"Заявка №{ticket.id} перенаправлена в «{department.name}».")
+    notify_department(
+        db,
+        ticket,
+        department,
+        "ticket_routed",
+        f"Заявка №{ticket.id} перенаправлена в подразделение «{department.name}».",
+    )
     db.commit()
     db.refresh(ticket)
     return ticket_to_out(ticket)
@@ -136,5 +223,6 @@ def resolve(ticket_id: int, data: TicketAction, user: User = Depends(require_rol
     t.status = "resolved"
     t.resolved_at = datetime.now(timezone.utc)
     db.add(TicketHistory(ticket_id=t.id, actor_id=user.id, event_type="resolved", details=data.reason or "Заявка решена"))
+    notify_author(db, t, "ticket_resolved", f"Заявка №{t.id} решена.")
     db.commit(); db.refresh(t)
     return ticket_to_out(t)

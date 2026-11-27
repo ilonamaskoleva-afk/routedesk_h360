@@ -1,41 +1,83 @@
-import os, textwrap, json, zipfile, pathlib
+from pathlib import Path
+import shutil
+import zipfile
 
-# Указываем путь для генерации проекта в текущей директории
-root = pathlib.Path("routedesk_backend_ml")
-files = {}
 
-def add(path, content):
-    """Добавляет файл в словарь для последующей записи"""
-    files[path] = textwrap.dedent(content).lstrip()
+SOURCE = Path(__file__).resolve().parent
+PROJECT = SOURCE / "routedesk_backend_ml"
+ARCHIVE = SOURCE / "routedesk_backend_ml.zip"
+PROJECT_FILES = (
+    "backend",
+    "ml/experiment",
+    "ml/data/sample_requests.csv",
+    "ml/models/baseline.joblib",
+    "ml/results",
+    "docker-compose.yml",
+    "api-integration.js",
+    "routedesk-live-analytics.js",
+    "routedesk-classifier-model.js",
+    "routedesk_prototype (2).html",
+)
 
-# ---------------------------------------------------------------------------
-# README.md
-# ---------------------------------------------------------------------------
-add("README.md", r"""
-# RouteDesk — Backend + ML starter
+README = """\
+# RouteDesk — Backend + ML
 
-Backend API (FastAPI + PostgreSQL) and an isolated ML experiment package for classifying internal requests into five departments:
-`IT`, `АХО`, `Кадры`, `Бухгалтерия`, `Учебный отдел`.
+The interactive prototype uses the trained browser classifier in
+`routedesk-classifier-model.js`. The separate FastAPI backend can use the
+Russian `ai-forever/sbert_large_nlu_ru` transformer
+(`CLASSIFIER_MODE=smart`) or the keyword fallback (`CLASSIFIER_MODE=baseline`).
+The transformer weights download on the first API classification and are
+cached in a persistent Docker volume; inference runs locally on the configured
+CPU. For an offline deployment, point `TRANSFORMER_MODEL_NAME` at a local copy
+of the model directory. Request text is not sent to an external inference API.
 
-## Important
+Manager-only API analytics include department and executor workload scores,
+recommended assignees for new tickets, manager-confirmed assignment, and
+recurring issue groups based on category, extracted object, and location.
+Scores are transparent heuristics from ticket history, not calibrated
+probabilities; recurring-issue recommendations are prompts for human review.
 
-- This is a runnable starter implementation, not a validated production system.
-- The included CSV is **synthetic demo data**. Do not present its model metrics as real research results.
-- The baseline and evaluation pipeline run locally. ruBERT fine-tuning is optional and requires a properly labelled dataset plus sufficient compute.
-- The LLM adapter is deliberately provider-neutral: it returns a clear configuration error until you connect an approved LLM endpoint.
-- Before using real university requests, obtain permission, remove personal data, and check the institution's data-handling requirements.
+Serve the prototype from this directory:
 
-## Requirements
+```bash
+python -m http.server 5500
+```
 
-- Python 3.11+
-- Docker Desktop / Docker Engine with Compose
-- For local ML experiments: `pip install -r ml/requirements.txt`
-- For ruBERT: GPU recommended; install the ML requirements and run the optional training command.
+Then open `http://localhost:5500/routedesk_prototype%20(2).html`.
 
-## Quick start: Backend + PostgreSQL
-
-1. Copy `.env.example` to `.env`.
-2. Run:
+To start the API and database with Docker Compose:
 
 ```bash
 docker compose up --build
+```
+"""
+
+
+def main() -> None:
+    PROJECT.mkdir(parents=True, exist_ok=True)
+    for relative_path in PROJECT_FILES:
+        source = SOURCE / relative_path
+        destination = PROJECT / relative_path
+        if source.is_dir():
+            shutil.copytree(
+                source,
+                destination,
+                dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+            )
+        else:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+
+    (PROJECT / "README.md").write_text(README, encoding="utf-8")
+    with zipfile.ZipFile(ARCHIVE, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for path in PROJECT.rglob("*"):
+            if path.is_file():
+                archive.write(path, path.relative_to(PROJECT.parent))
+
+    print(f"Project files generated in {PROJECT}")
+    print(f"Archive generated at {ARCHIVE}")
+
+
+if __name__ == "__main__":
+    main()

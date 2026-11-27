@@ -12,12 +12,32 @@ class TokenOut(BaseModel):
 class ClassifyIn(BaseModel):
     text: str = Field(min_length=5, max_length=5000)
 
+
+class ExecutorRecommendationOut(BaseModel):
+    executor_id: int
+    executor: str
+    department_id: int | None
+    assigned_tickets: int
+    active_tickets: int
+    completed_last_30_days: int
+    average_resolution_hours: float | None
+    score: int | None
+    score_basis: dict[str, int]
+    reason: str | None = None
+
+
 class ClassifyOut(BaseModel):
     category: str
     department: str
     confidence: float
     model_name: str
     needs_review: bool
+    suggested_priority: str | None = None
+    object: str | None = None
+    location: str | None = None
+    similarity_score: float | None = None
+    score_margin: float | None = None
+    recommended_assignee: ExecutorRecommendationOut | None = None
 
 class TicketCreate(BaseModel):
     description: str = Field(min_length=5, max_length=5000)
@@ -27,6 +47,7 @@ class TicketCreate(BaseModel):
 
 class TicketAction(BaseModel):
     reason: str = ""
+    assignee_id: int | None = None
 
 class TicketReroute(BaseModel):
     category: str = Field(min_length=1, max_length=100)
@@ -42,6 +63,7 @@ class TicketOut(BaseModel):
     confidence: float | None
     author_id: int
     assignee_id: int | None
+    recommended_assignee: ExecutorRecommendationOut | None = None
     created_at: datetime
     resolved_at: datetime | None
     class Config:
@@ -53,3 +75,14 @@ class UserOut(BaseModel):
     full_name: str
     role: str
     department_id: int | None
+
+class NotificationOut(BaseModel):
+    id: int
+    ticket_id: int | None
+    event_type: str
+    message: str
+    created_at: datetime
+    read_at: datetime | None
+
+    class Config:
+        from_attributes = True

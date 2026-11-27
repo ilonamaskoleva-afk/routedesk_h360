@@ -5,6 +5,8 @@ from sqlalchemy import func
 from backend.app.database import get_db
 from backend.app.core.security import get_current_user, require_roles
 from backend.app.models.entities import Ticket, Department, TicketHistory, User
+from backend.app.services.dispatch import build_executor_scores, score_departments
+from backend.app.services.problem_analytics import build_problem_insights
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 
@@ -40,32 +42,69 @@ def overview(user: User = Depends(get_current_user), db: Session = Depends(get_d
 
 @router.get("/departments")
 def departments(user: User = Depends(require_roles("manager")), db: Session = Depends(get_db)):
-    result = []
-    for department in db.query(Department).order_by(Department.name).all():
-        tickets = db.query(Ticket).filter(Ticket.department_id == department.id).all()
-        resolved = [ticket for ticket in tickets if ticket.status == "resolved"]
-        durations = [
-            (ticket.resolved_at - ticket.created_at).total_seconds() / 3600
-            for ticket in resolved
-            if ticket.resolved_at is not None
-        ]
-        reroutes = db.query(func.count(TicketHistory.id)).join(
-            Ticket, Ticket.id == TicketHistory.ticket_id
-        ).filter(
-            Ticket.department_id == department.id,
-            TicketHistory.event_type == "rerouted",
-        ).scalar() or 0
-        result.append({
-            "department_id": department.id,
-            "department": department.name,
-            "category": department.category,
-            "tickets": len(tickets),
-            "open_tickets": len(tickets) - len(resolved),
-            "resolved_tickets": len(resolved),
-            "reroute_events": reroutes,
-            "average_resolution_hours": sum(durations) / len(durations) if durations else None,
-        })
-    return result
+    department_list = db.query(Department).order_by(Department.name).all()
+    tickets = db.query(Ticket).all()
+    histories = db.query(TicketHistory).filter(TicketHistory.event_type == "rerouted").all()
+    return score_departments(department_list, tickets, histories)
+
+
+@router.get("/executors")
+def executors(user: User = Depends(require_roles("manager")), db: Session = Depends(get_db)):
+    workers = (
+        db.query(User)
+        .filter(User.role == "executor")
+        .order_by(User.department_id, User.full_name)
+        .all()
+    )
+    worker_ids = [worker.id for worker in workers]
+    tickets = (
+        db.query(Ticket)
+        .filter(Ticket.assignee_id.in_(worker_ids))
+        .all()
+        if worker_ids
+        else []
+    )
+    departments_by_id = {
+        department.id: department.name
+        for department in db.query(Department).all()
+    }
+    return [
+        {
+            **item,
+            "department": departments_by_id.get(item["department_id"]),
+        }
+        for item in build_executor_scores(workers, tickets)
+    ]
+
+
+@router.get("/problems")
+def problems(
+    days: int = Query(default=90, ge=1, le=365),
+    user: User = Depends(require_roles("manager")),
+    db: Session = Depends(get_db),
+):
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    tickets = db.query(Ticket).filter(Ticket.created_at >= cutoff).all()
+    ticket_ids = [ticket.id for ticket in tickets]
+    rerouted_ticket_ids = set()
+    if ticket_ids:
+        rerouted_ticket_ids = {
+            history.ticket_id
+            for history in db.query(TicketHistory).filter(
+                TicketHistory.ticket_id.in_(ticket_ids),
+                TicketHistory.event_type == "rerouted",
+            ).all()
+        }
+    department_names = {
+        department.id: department.name
+        for department in db.query(Department).all()
+    }
+    return build_problem_insights(
+        tickets,
+        days=days,
+        department_names=department_names,
+        rerouted_ticket_ids=rerouted_ticket_ids,
+    )
 
 
 @router.get("/activity")
