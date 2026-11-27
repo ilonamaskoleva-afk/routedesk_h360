@@ -1,0 +1,14 @@
+{
+  "model": "TF-IDF + LinearSVC baseline",
+  "test_rows": 8,
+  "accuracy": 0.25,
+  "macro_f1": 0.2,
+  "labels": [
+    "IT",
+    "АХО",
+    "Кадры",
+    "Бухгалтерия",
+    "Учебный отдел"
+  ],
+  "warning": "Synthetic demo dataset only. These metrics are not evidence of real-world model quality."
+}

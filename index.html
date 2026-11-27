@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RouteDesk — интерактивный прототип</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0a0f; color: #e0e0e0; line-height: 1.6; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        
+        /* Header */
+        header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 20px 0; border-bottom: 2px solid #7C3AED; margin-bottom: 30px; }
+        .header-content { max-width: 1400px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 28px; font-weight: 700; background: linear-gradient(135deg, #7C3AED, #3B82F6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .user-info { color: #888; font-size: 14px; }
+        
+        /* Navigation */
+        .nav { display: flex; gap: 12px; margin-bottom: 30px; flex-wrap: wrap; }
+        .nav button { background: #1a1a2e; border: 1px solid #2a2a3e; color: #e0e0e0; padding: 12px 20px; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 14px; }
+        .nav button:hover { background: #2a2a3e; border-color: #7C3AED; }
+        .nav button.active { background: #7C3AED; border-color: #7C3AED; color: #fff; }
+        
+        /* Cards */
+        .card { background: #1a1a2e; border-radius: 12px; padding: 24px; margin-bottom: 20px; border: 1px solid #2a2a3e; }
+        .card h2 { color: #7C3AED; margin-bottom: 20px; font-size: 22px; }
+        
+        /* Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 20px 0; }
+        .stat-card { background: linear-gradient(135deg, #1a1a2e, #16213e); padding: 24px; border-radius: 12px; text-align: center; border: 1px solid #2a2a3e; }
+        .stat-value { font-size: 42px; font-weight: 700; color: #7C3AED; margin-bottom: 8px; }
+        .stat-label { color: #888; font-size: 14px; }
+        
+        /* Forms */
+        input, textarea, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #2a2a3e; background: #0a0a0f; color: #e0e0e0; font-size: 14px; }
+        textarea { resize: vertical; min-height: 100px; }
+        button { background: #7C3AED; border: none; color: #fff; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        button:hover { background: #6D28D9; transform: translateY(-2px); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        /* Status */
+        .status { padding: 12px; border-radius: 8px; margin: 12px 0; }
+        .status.success { background: #10B981; color: #fff; }
+        .status.error { background: #EF4444; color: #fff; }
+        .status.info { background: #3B82F6; color: #fff; }
+        
+        /* Tickets */
+        .ticket { background: #0a0a0f; padding: 16px; border-radius: 8px; margin: 12px 0; border-left: 4px solid #7C3AED; }
+        .ticket-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .ticket-id { color: #7C3AED; font-weight: 600; }
+        .ticket-status { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .status-new { background: #3B82F6; }
+        .status-in_progress { background: #F59E0B; }
+        .status-resolved { background: #10B981; }
+        
+        /* AI Result */
+        .ai-result { background: linear-gradient(135deg, #1a1a2e, #16213e); padding: 20px; border-radius: 8px; margin: 16px 0; border: 2px solid #7C3AED; }
+        .ai-confidence { font-size: 32px; font-weight: 700; color: #10B981; }
+        
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #2a2a3e; }
+        th { color: #7C3AED; font-weight: 600; }
+        
+        /* Hidden */
+        .hidden { display: none; }
+        .loading { color: #7C3AED; font-style: italic; text-align: center; padding: 20px; }
+        
+        /* Charts placeholder */
+        .chart-placeholder { background: #0a0a0f; padding: 40px; border-radius: 8px; text-align: center; color: #888; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">ϟ RouteDesk</div>
+            <div id="user-info" class="user-info">Не авторизован</div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="nav">
+            <button onclick="showSection('home')" class="active">⌂ Главная</button>
+            <button onclick="showSection('create')" id="nav-create">＋ Создать заявку</button>
+            <button onclick="showSection('tickets')" id="nav-tickets">▤ Мои заявки</button>
+            <button onclick="showSection('executor')" id="nav-executor">◷ Входящие</button>
+            <button onclick="showSection('analytics')" id="nav-analytics">▥ Аналитика</button>
+            <button onclick="logout()">⏻ Выйти</button>
+        </div>
+
+        <!-- Главная -->
+        <div id="home-section" class="section">
+            <div class="card">
+                <h2>Ваши заявки и актуальная информация</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-total">0</div>
+                        <div class="stat-label">Всего заявок</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-resolved">0</div>
+                        <div class="stat-label">Решено</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-rerouted">0</div>
+                        <div class="stat-label">Перенаправлений</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-avg-time">0</div>
+                        <div class="stat-label">Среднее время (ч)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Последние заявки</h2>
+                <div id="recent-tickets">
+                    <div class="loading">Загрузка...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Создание заявки -->
+        <div id="create-section" class="section hidden">
+            <div class="card">
+                <h2>Создание заявки</h2>
+                <textarea id="ticket-description" placeholder="Опишите вашу проблему подробно..."></textarea>
+                <select id="ticket-priority">
+                    <option value="low">Низкий приоритет</option>
+                    <option value="normal" selected>Средний приоритет</option>
+                    <option value="high">Высокий приоритет</option>
+                    <option value="urgent">Срочно</option>
+                </select>
+                <button onclick="analyzeWithAI()">✧ Проанализировать с помощью AI</button>
+                
+                <div id="ai-analysis" class="hidden">
+                    <div class="ai-result">
+                        <h3>✓ Результат AI-классификации</h3>
+                        <p><strong>Категория:</strong> <span id="ai-category">-</span></p>
+                        <p><strong>Подразделение:</strong> <span id="ai-department">-</span></p>
+                        <p><strong>Уверенность:</strong> <span id="ai-confidence" class="ai-confidence">0%</span></p>
+                    </div>
+                    <button onclick="submitTicket()">Подтвердить и отправить заявку</button>
+                </div>
+                
+                <div id="create-status"></div>
+            </div>
+        </div>
+
+        <!-- Мои заявки -->
+        <div id="tickets-section" class="section hidden">
+            <div class="card">
+                <h2>Мои заявки</h2>
+                <button onclick="loadMyTickets()">Обновить список</button>
+                <div id="my-tickets-list">
+                    <div class="loading">Загрузка...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Входящие (исполнитель) -->
+        <div id="executor-section" class="section hidden">
+            <div class="card">
+                <h2>Входящие заявки</h2>
+                <button onclick="loadExecutorTickets()">Обновить очередь</button>
+                <div id="executor-tickets">
+                    <div class="loading">Загрузка...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Аналитика -->
+        <div id="analytics-section" class="section hidden">
+            <div class="card">
+                <h2>Управленческая панель</h2>
+                <button onclick="loadAnalytics()">Загрузить аналитику</button>
+                <div id="analytics-content">
+                    <div class="loading">Загрузка...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login -->
+        <div id="login-section" class="section">
+            <div class="card">
+                <h2>🔐 Авторизация в RouteDesk</h2>
+                <input type="email" id="login-email" placeholder="Email" value="employee@example.com">
+                <input type="password" id="login-password" placeholder="Пароль" value="demo12345">
+                <button onclick="login()">Войти</button>
+                <div id="login-status"></div>
+                <div style="margin-top: 20px; padding: 16px; background: #0a0a0f; border-radius: 8px;">
+                    <h3>Демо-аккаунты:</h3>
+                    <p><strong>Сотрудник:</strong> employee@example.com / demo12345</p>
+                    <p><strong>Исполнитель:</strong> executor@example.com / demo12345</p>
+                    <p><strong>Менеджер:</strong> manager@example.com / demo12345</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE = window.location.origin.replace('-3000.', '-8000.');
+        let currentUser = null;
+        let authToken = localStorage.getItem('authToken');
+        let currentTicketData = null;
+
+        // Check API connection
+        async function checkConnection() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                console.log('✓ API connected:', data);
+            } catch (error) {
+                console.error('✗ API connection failed:', error);
+                alert('⚠️ Бэкенд недоступен. Убедитесь, что сервер запущен на порту 8000.');
+            }
+        }
+
+        // Login
+        async function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const statusDiv = document.getElementById('login-status');
+            
+            statusDiv.innerHTML = '<div class="status info">Вход...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Ошибка входа');
+                }
+                
+                const data = await response.json();
+                authToken = data.access_token;
+                localStorage.setItem('authToken', authToken);
+                
+                await loadUserInfo();
+                
+                statusDiv.innerHTML = '<div class="status success">✅ Успешный вход!</div>';
+                setTimeout(() => {
+                    showSection('home');
+                    loadDashboard();
+                }, 1000);
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="status error">❌ ${error.message}</div>`;
+            }
+        }
+
+        // Load user info
+        async function loadUserInfo() {
+            try {
+                const response = await fetch(`${API_BASE}/api/users/me`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (response.ok) {
+                    currentUser = await response.json();
+                    const userInfo = document.getElementById('user-info');
+                    userInfo.innerHTML = `<strong>${currentUser.full_name}</strong> · ${currentUser.role}`;
+                    
+                    // Show/hide navigation based on role
+                    document.getElementById('nav-create').style.display = currentUser.role === 'employee' ? 'inline-block' : 'none';
+                    document.getElementById('nav-tickets').style.display = currentUser.role === 'employee' ? 'inline-block' : 'none';
+                    document.getElementById('nav-executor').style.display = (currentUser.role === 'executor' || currentUser.role === 'manager') ? 'inline-block' : 'none';
+                    document.getElementById('nav-analytics').style.display = currentUser.role === 'manager' ? 'inline-block' : 'none';
+                }
+            } catch (error) {
+                console.error('Failed to load user info:', error);
+            }
+        }
+
+        // Logout
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            document.getElementById('user-info').textContent = 'Не авторизован';
+            showSection('login');
+        }
+
+        // Navigation
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+            
+            const section = document.getElementById(`${sectionName}-section`);
+            if (section) section.classList.remove('hidden');
+            
+            event.target.classList.add('active');
+            
+            if (sectionName !== 'login' && !authToken) {
+                showSection('login');
+            }
+        }
+
+        // AI Classification
+        async function analyzeWithAI() {
+            const text = document.getElementById('ticket-description').value;
+            if (!text.trim()) {
+                alert('Введите описание проблемы');
+                return;
+            }
+            
+            const analysisDiv = document.getElementById('ai-analysis');
+            analysisDiv.classList.remove('hidden');
+            document.getElementById('ai-category').textContent = 'Анализ...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/classify`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ text })
+                });
+                
+                if (!response.ok) throw new Error('Ошибка классификации');
+                
+                const data = await response.json();
+                currentTicketData = data;
+                
+                document.getElementById('ai-category').textContent = data.category;
+                document.getElementById('ai-department').textContent = data.department;
+                document.getElementById('ai-confidence').textContent = `${(data.confidence * 100).toFixed(0)}%`;
+                
+                const confidenceEl = document.getElementById('ai-confidence');
+                if (data.confidence >= 0.8) confidenceEl.style.color = '#10B981';
+                else if (data.confidence >= 0.6) confidenceEl.style.color = '#F59E0B';
+                else confidenceEl.style.color = '#EF4444';
+                
+            } catch (error) {
+                alert(`Ошибка AI-классификации: ${error.message}`);
+                analysisDiv.classList.add('hidden');
+            }
+        }
+
+        // Submit ticket
+        async function submitTicket() {
+            if (!currentTicketData) return;
+            
+            const description = document.getElementById('ticket-description').value;
+            const priority = document.getElementById('ticket-priority').value;
+            const statusDiv = document.getElementById('create-status');
+            
+            statusDiv.innerHTML = '<div class="status info">Создание заявки...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/tickets`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ description, priority, use_ai: true })
+                });
+                
+                if (!response.ok) throw new Error('Ошибка создания заявки');
+                
+                const ticket = await response.json();
+                
+                statusDiv.innerHTML = `
+                    <div class="status success">
+                        ✅ Заявка #${ticket.id} создана!<br>
+                        Категория: ${ticket.category}<br>
+                        Статус: ${ticket.status}
+                    </div>
+                `;
+                
+                document.getElementById('ticket-description').value = '';
+                document.getElementById('ai-analysis').classList.add('hidden');
+                currentTicketData = null;
+                
+                setTimeout(() => {
+                    showSection('tickets');
+                    loadMyTickets();
+                }, 2000);
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="status error">❌ ${error.message}</div>`;
+            }
+        }
+
+        // Load my tickets
+        async function loadMyTickets() {
+            const listDiv = document.getElementById('my-tickets-list');
+            listDiv.innerHTML = '<div class="loading">Загрузка...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/tickets`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) throw new Error('Ошибка загрузки');
+                
+                const tickets = await response.json();
+                
+                if (tickets.length === 0) {
+                    listDiv.innerHTML = '<div class="status info">У вас пока нет заявок</div>';
+                    return;
+                }
+                
+                listDiv.innerHTML = tickets.map(t => `
+                    <div class="ticket">
+                        <div class="ticket-header">
+                            <span class="ticket-id">#${t.id}</span>
+                            <span class="ticket-status status-${t.status}">${t.status}</span>
+                        </div>
+                        <div><strong>${t.description}</strong></div>
+                        <div style="margin-top: 8px; color: #888; font-size: 14px;">
+                            Категория: ${t.category} · Приоритет: ${t.priority} · 
+                            ${t.department ? `Отдел: ${t.department}` : 'Не назначен'}
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                listDiv.innerHTML = `<div class="status error">❌ ${error.message}</div>`;
+            }
+        }
+
+        // Load executor tickets
+        async function loadExecutorTickets() {
+            const listDiv = document.getElementById('executor-tickets');
+            listDiv.innerHTML = '<div class="loading">Загрузка...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/tickets`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) throw new Error('Ошибка загрузки');
+                
+                const tickets = await response.json();
+                const newTickets = tickets.filter(t => t.status === 'new');
+                
+                if (newTickets.length === 0) {
+                    listDiv.innerHTML = '<div class="status info">Новых заявок нет</div>';
+                    return;
+                }
+                
+                listDiv.innerHTML = newTickets.map(t => `
+                    <div class="ticket">
+                        <div class="ticket-header">
+                            <span class="ticket-id">#${t.id}</span>
+                            <span class="ticket-status status-new">Новая</span>
+                        </div>
+                        <div><strong>${t.description}</strong></div>
+                        <div style="margin-top: 8px; color: #888; font-size: 14px;">
+                            Категория: ${t.category} · Уверенность AI: ${t.confidence ? (t.confidence * 100).toFixed(0) + '%' : 'N/A'}
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <button onclick="acceptTicket(${t.id})" style="width: auto; margin-right: 8px;">Принять в работу</button>
+                            <button onclick="rerouteTicket(${t.id})" style="width: auto; background: #666;">Не мой отдел</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                listDiv.innerHTML = `<div class="status error">❌ ${error.message}</div>`;
+            }
+        }
+
+        // Accept ticket
+        async function acceptTicket(ticketId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/tickets/${ticketId}/assign`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ reason: 'Принята в работу' })
+                });
+                
+                if (!response.ok) throw new Error('Ошибка');
+                
+                alert(`Заявка #${ticketId} принята в работу`);
+                loadExecutorTickets();
+            } catch (error) {
+                alert(`Ошибка: ${error.message}`);
+            }
+        }
+
+        // Reroute ticket
+        async function rerouteTicket(ticketId) {
+            const newCategory = prompt('Укажите категорию (IT, АХО, Кадры, Бухгалтерия, Учебный отдел):');
+            if (!newCategory) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/tickets/${ticketId}/reroute`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ reason: `category:${newCategory}; Не мой отдел` })
+                });
+                
+                if (!response.ok) throw new Error('Ошибка перенаправления');
+                
+                alert(`Заявка #${ticketId} перенаправлена в ${newCategory}`);
+                loadExecutorTickets();
+            } catch (error) {
+                alert(`Ошибка: ${error.message}`);
+            }
+        }
+
+        // Load analytics
+        async function loadAnalytics() {
+            const contentDiv = document.getElementById('analytics-content');
+            contentDiv.innerHTML = '<div class="loading">Загрузка...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/analytics/overview`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) throw new Error('Ошибка загрузки (нужна роль manager)');
+                
+                const data = await response.json();
+                
+                contentDiv.innerHTML = `
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">${data.total_tickets}</div>
+                            <div class="stat-label">Всего заявок</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${data.open_tickets}</div>
+                            <div class="stat-label">Открыто</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${data.resolved_tickets}</div>
+                            <div class="stat-label">Решено</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${data.reroute_events}</div>
+                            <div class="stat-label">Перенаправлений</div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                contentDiv.innerHTML = `<div class="status error">❌ ${error.message}. Войдите как manager@example.com</div>`;
+            }
+        }
+
+        // Load dashboard
+        async function loadDashboard() {
+            try {
+                const ticketsResponse = await fetch(`${API_BASE}/api/tickets`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (ticketsResponse.ok) {
+                    const tickets = await ticketsResponse.json();
+                    document.getElementById('stat-total').textContent = tickets.length;
+                    document.getElementById('stat-resolved').textContent = tickets.filter(t => t.status === 'resolved').length;
+                    
+                    const recentDiv = document.getElementById('recent-tickets');
+                    if (tickets.length === 0) {
+                        recentDiv.innerHTML = '<div class="status info">Заявок пока нет</div>';
+                    } else {
+                        recentDiv.innerHTML = tickets.slice(0, 5).map(t => `
+                            <div class="ticket">
+                                <div class="ticket-header">
+                                    <span class="ticket-id">#${t.id}</span>
+                                    <span class="ticket-status status-${t.status}">${t.status}</span>
+                                </div>
+                                <div>${t.description}</div>
+                                <div style="color: #888; font-size: 12px; margin-top: 4px;">
+                                    ${t.category} · ${new Date(t.created_at).toLocaleString('ru-RU')}
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+            }
+        }
+
+        // Initialize
+        window.onload = function() {
+            checkConnection();
+            
+            if (authToken) {
+                loadUserInfo().then(() => {
+                    if (currentUser) {
+                        showSection('home');
+                        loadDashboard();
+                    } else {
+                        showSection('login');
+                    }
+                });
+            } else {
+                showSection('login');
+            }
+        };
+    </script>
+</body>
+</html>

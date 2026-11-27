@@ -40,7 +40,7 @@ main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-b
   <div class="user"><div class="avatar">ИИ</div><div>Иван Иванов<small>Сотрудник · Демо-режим</small></div></div>
 </aside>
 <main>
-  <header class="topbar"><div><h1 id="pageTitle">Главная</h1><p id="pageSubtitle">Ваши заявки и актуальная информация</p></div><div class="top-actions"><button class="chip" onclick="toast('Период: последние 30 дней')">За 30 дней⌄</button><button class="primary" onclick="showScreen('create')">＋ Создать заявку</button></div></header>
+  <header class="topbar"><div><h1 id="pageTitle">Главная</h1><p id="pageSubtitle">Ваши заявки и актуальная информация</p><p class="small muted" id="demoStorageStatus">Демо-данные · сохраняются в этом браузере</p></div><div class="top-actions"><button class="ghost" onclick="resetDemoData()">↺ Сбросить демо</button><button class="primary" onclick="showScreen('create')">＋ Создать заявку</button></div></header>
 
   <section class="screen active" id="dashboard">
     <div class="grid kpis">
@@ -117,25 +117,30 @@ function markAllRead(){document.querySelectorAll('#notificationList .pill').forE
 function exportCSV(){const rows=[['Подразделение','Заявки','Среднее время','SLA'],['IT','82','1.8 ч','96%'],['АХО','69','2.6 ч','90%'],['Кадры','48','2.1 ч','93%'],['Бухгалтерия','29','2.9 ч','88%'],['Учебный отдел','20','2.2 ч','91%']];const csv='\ufeff'+rows.map(r=>r.join(';')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='routedesk-report.csv';a.click();URL.revokeObjectURL(a.href)}
 document.getElementById('resolutionFile').addEventListener('change',e=>{document.getElementById('resolutionFileName').textContent=e.target.files[0]?.name||'Файл не выбран'});
 </script>
+<script src="routedesk-classifier-model.js"></script>
 <script>
 (function(){
 const CATS=['IT','АХО','Кадры','Бухгалтерия','Учебный отдел'];
+if (!window.RouteDeskClassifierModel) throw new Error('Не загружена обученная модель RouteDesk.');
+const RouteDeskClassifier=(()=>{const model=window.RouteDeskClassifierModel,featureIndex=new Map(model.features.map((feature,index)=>[feature,index]));
+ const decode=value=>{const bytes=Uint8Array.from(atob(value),char=>char.charCodeAt(0)),data=new Float32Array(bytes.length/4),view=new DataView(bytes.buffer);for(let i=0;i<data.length;i++)data[i]=view.getFloat32(i*4,true);return data};
+ const idf=decode(model.idf),weights=decode(model.weights),intercepts=decode(model.intercepts);
+ return {minConfidence:model.minRecommendationConfidence,predict(raw){const chars=Array.from(String(raw||'').toLowerCase()),counts=new Map();
+  for(let start=0;start<chars.length;start++)for(let size=2;size<=5&&start+size<=chars.length;size++){const index=featureIndex.get(chars.slice(start,start+size).join(''));if(index!==undefined)counts.set(index,(counts.get(index)||0)+1)}
+  let norm=0;const vector=[];for(const [index,count] of counts){const value=(1+Math.log(count))*idf[index];vector.push([index,value]);norm+=value*value}
+  norm=Math.sqrt(norm)||1;const scores=model.classes.map((_,classIndex)=>{let score=intercepts[classIndex];for(const [index,value] of vector)score+=weights[classIndex*model.features.length+index]*value/norm;return score});
+  const max=Math.max(...scores),exp=scores.map(score=>Math.exp(score-max)),sum=exp.reduce((total,value)=>total+value,0),probabilities=exp.map(value=>value/sum);
+  const best=probabilities.indexOf(Math.max(...probabilities));return {category:model.classes[best],confidence:probabilities[best],classes:model.classes.map((category,index)=>({category,confidence:probabilities[index]})).sort((a,b)=>b.confidence-a.confidence)}
+ }};
+})();
 const DEPT={'IT':'Отдел технической поддержки','АХО':'Административно-хозяйственный отдел','Кадры':'Отдел кадров','Бухгалтерия':'Бухгалтерия','Учебный отдел':'Учебный отдел'};
 const COL={'IT':'#5638dc','АХО':'#4389f5','Кадры':'#f7b24b','Бухгалтерия':'#e88cae','Учебный отдел':'#8ac9d0'};
 const BASE={'IT':82,'АХО':69,'Кадры':48,'Бухгалтерия':29,'Учебный отдел':20};
-const KW={
-'IT':[['проектор',4],['принтер',4],['компьютер',4],['ноутбук',4],['парол',4],['доступ',3],['интернет',4],['wi-fi',4],['вайфай',4],['почт',3],['программ',3],['сеть',3],['1с',3],['монитор',3],['клавиатур',2],['сервер',3],['vpn',4],['учетн',3],['не работает',1],['не включа',1]],
-'АХО':[['батаре',4],['протека',4],['мебел',4],['стул',3],['стол',2],['лампа',4],['лампочк',4],['свет',2],['уборк',4],['сантехн',4],['кондиционер',4],['замок',4],['ключ',2],['дверь',2],['отоплен',3],['кабинет',1],['аудитор',1]],
-'Кадры':[['отпуск',4],['больничн',4],['трудов',3],['увольн',4],['с места работы',4],['прием на работ',3],['кадр',3],['справк',2],['командировк',2],['зарплат',1]],
-'Бухгалтерия':[['счет',3],['оплат',3],['накладн',3],['зарплат',3],['бухгалтер',4],['компенсац',3],['возмещ',3],['аванс',3],['акт ',2],['командировк',2]],
-'Учебный отдел':[['расписан',4],['экзамен',4],['пересдач',4],['зачет',3],['студент',3],['оценк',2],['деканат',3],['учебн',3],['об обучении',4],['справк',2],['занят',2],['лекци',1]]};
 const norm=s=>s.toLowerCase().replace(/ё/g,'е');
-function classify(raw){const t=norm(raw)+' ',sc={},hits={};CATS.forEach(c=>{sc[c]=0;hits[c]=[]});
- CATS.forEach(c=>KW[c].forEach(([k,w])=>{if(t.includes(k)){sc[c]+=w;hits[c].push(k.trim())}}));
- const r=CATS.map(c=>[c,sc[c]]).sort((a,b)=>b[1]-a[1]),top=r[0],sec=r[1];
- if(top[1]<2)return {cat:null,conf:35,hits:[]};
- return {cat:top[0],conf:Math.min(97,Math.round(55+40*(top[1]-sec[1])/(top[1]+sec[1]+1))),hits:hits[top[0]]}}
+const MIN_RECOMMENDATION_CONFIDENCE=Math.round(RouteDeskClassifier.minConfidence*100);
+function classify(raw){const result=RouteDeskClassifier.predict(raw);return {cat:result.category,conf:Math.round(result.confidence*100),hits:[],alternatives:result.classes.slice(1,3)}}
 function detectPrio(t){t=norm(t);if(/срочн|горит|немедленн|сегодня|завтра|авари|протека|затоп|до \d{1,2}[:.]\d{2}/.test(t))return 'Высокий';if(/не срочно|когда будет время|в течение недели/.test(t))return 'Низкий';return 'Средний'}
+window.detectRequestPriority=detectPrio;
 const $=id=>document.getElementById(id);
 const tm=()=>new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 const dt=()=>new Date().toLocaleDateString('ru-RU');
@@ -146,7 +151,25 @@ let T=[
 {id:2485,text:'Оформление отпуска',cat:'Кадры',seed:'Кадры',conf:87,prio:'Низкий',st:'Решена',date:'27.10.2026',time:'10:12',re:0,h:H([['Заявка создана','Иван Иванов · 10:12'],['Классифицирована AI','Категория Кадры · уверенность 87% · 10:12'],['Назначена в Отдел кадров','Маршрутизация · 10:13'],['Решена','Приказ оформлен · 27.10.2026']])},
 {id:2484,text:'Не работает принтер на 2 этаже',cat:'IT',seed:'IT',conf:78,prio:'Средний',st:'Назначена',date:'29.10.2026',time:'14:20',re:0,h:H([['Заявка создана','Иван Иванов · 14:20'],['Классифицирована AI','Категория IT · уверенность 78% · 14:20'],['Назначена в IT','Маршрутизация · 14:21']])},
 {id:2483,text:'Настроить доступ к общей папке',cat:'IT',seed:'IT',conf:73,prio:'Низкий',st:'Назначена',date:'29.10.2026',time:'13:55',re:0,h:H([['Заявка создана','Иван Иванов · 13:55'],['Классифицирована AI','Категория IT · уверенность 73% · 13:55'],['Назначена в IT','Маршрутизация · 13:56']])}];
-let cur=2487,nextId=2488,sessRe=0,sessRes=0,fil='all',last=null;
+let cur=2487,nextId=2488,sessRe=0,sessRes=0,fil='all',inboxDepartment='all',last=null;
+const INITIAL_TICKETS=JSON.parse(JSON.stringify(T));
+const DEMO_STORAGE_KEY='routedesk_demo_state_v1';
+function loadDemoData(){try{const raw=localStorage.getItem(DEMO_STORAGE_KEY);if(!raw)return;
+ const saved=JSON.parse(raw);
+ if(saved.version!==1||!Array.isArray(saved.tickets)||!saved.tickets.every(t=>Number.isInteger(t.id)&&typeof t.text==='string'&&CATS.includes(t.cat)&&Array.isArray(t.h))){throw new Error('Invalid saved demo data')}
+ T=saved.tickets;sessRe=Number.isFinite(saved.sessRe)?saved.sessRe:0;sessRes=Number.isFinite(saved.sessRes)?saved.sessRes:0;
+ nextId=Math.max(2488,...T.map(t=>t.id+1));if(!T.some(t=>t.id===cur))cur=T[0]?.id||2487;
+ $('demoStorageStatus').textContent='Демо-данные · восстановлены из этого браузера';
+ }catch(error){console.error('Не удалось загрузить сохранённые демо-данные:',error);$('demoStorageStatus').textContent='Не удалось восстановить демо-данные · начат новый сценарий';toast('Не удалось загрузить сохранённые данные демо')}}
+function saveDemoData(){try{localStorage.setItem(DEMO_STORAGE_KEY,JSON.stringify({version:1,tickets:T,sessRe,sessRes}));$('demoStorageStatus').textContent='Демо-данные · сохранены в этом браузере'}
+ catch(error){console.error('Не удалось сохранить демо-данные:',error);$('demoStorageStatus').textContent='Изменения не сохранены после закрытия страницы';toast('Не удалось сохранить демо-данные в этом браузере')}}
+function resetDemoData(){if(!confirm('Сбросить демо и удалить созданные в этом браузере заявки?'))return;
+ try{localStorage.removeItem(DEMO_STORAGE_KEY)}catch(error){console.error('Не удалось очистить сохранённые демо-данные:',error);toast('Не удалось сбросить сохранённые данные');return}
+ T=JSON.parse(JSON.stringify(INITIAL_TICKETS));cur=2487;nextId=2488;sessRe=0;sessRes=0;fil='all';inboxDepartment='all';last=null;
+ $('description').value='';$('attachment').value='';$('fileName').textContent='Файл не выбран';$('analysisResult').style.display='none';
+ $('demoStorageStatus').textContent='Демо-данные · сохранены в этом браузере';setRole('emp');renderAll();toast('Демо возвращено к исходным данным')}
+loadDemoData();
+window.setPendingClassification=(text,cat,conf,pr)=>{last={text,cat,conf,pr,manual:false}};
 const get=id=>T.find(t=>t.id===id);
 const pc=p=>p==='Высокий'?'red':p==='Средний'?'orange':'green';
 const sc_=s=>s==='Решена'?'green':s==='Назначена'?'orange':'';
@@ -165,12 +188,14 @@ function renderDash(){const c=counts(),total=248+T.filter(t=>!t.seed).length,res
  document.querySelectorAll('#manager p.small.muted').forEach(p=>{if(p.textContent.includes('228'))p.textContent='Демо-значение: в рабочей версии считается по срокам каждой заявки'})}
 function renderReq(){$('requestsTable').innerHTML=T.slice().sort((a,b)=>b.id-a.id).map(t=>`<tr style="cursor:pointer" onclick="openTicket(${t.id})"><td>#${t.id}</td><td>${escapeHtml(t.text)}</td><td>${t.cat}</td><td>${pill(sc_(t.st),t.st)}</td><td>${pill(pc(t.prio),t.prio)}</td><td>${t.date}</td></tr>`).join('');
  document.querySelectorAll('#requests .tabs button').forEach((b,i)=>b.classList.toggle('active',i===0))}
-function renderInbox(){const q=T.filter(t=>t.cat==='IT'&&t.st==='Назначена').filter(t=>fil==='all'||t.prio===fil).sort((a,b)=>({'Высокий':0,'Средний':1,'Низкий':2}[a.prio]-{'Высокий':0,'Средний':1,'Низкий':2}[b.prio])||b.id-a.id);
- const all=T.filter(t=>t.cat==='IT'&&t.st==='Назначена').length,work=T.filter(t=>t.cat==='IT'&&t.st==='В работе').length+6;
+function renderInbox(){const newTickets=T.filter(t=>t.st==='Назначена'),q=newTickets.filter(t=>(inboxDepartment==='all'||t.cat===inboxDepartment)&&(fil==='all'||t.prio===fil)).sort((a,b)=>({'Высокий':0,'Средний':1,'Низкий':2}[a.prio]-{'Высокий':0,'Средний':1,'Низкий':2}[b.prio])||b.id-a.id);
+ const work=T.filter(t=>t.st==='В работе').length;
+ const departmentOptions=[['all','Все подразделения'],...CATS.map(category=>[category,DEPT[category]])];
+ const departmentLabel=inboxDepartment==='all'?'всех подразделений':DEPT[inboxDepartment];
  const tab=(p,l)=>`<button class="${fil===p?'active':''}" onclick="toggleInbox('${p}')">${l}</button>`;
- $('inbox').innerHTML=`<div class="row" style="margin-bottom:14px"><div><h3 class="section-title">Входящие заявки</h3><p class="muted small">Очередь отдела технической поддержки · исполнитель Петров С.А.</p></div>${pill('',all+' новых')}</div><div class="tabs">${tab('all','Все')}${tab('Высокий','Высокий приоритет')}${tab('Средний','Средний')}${tab('Низкий','Низкий')}</div><div class="grid two">${q.map(t=>`<div class="card inbox-item"><div class="row"><b>№${t.id}</b>${pill(pc(t.prio),t.prio)}</div><h3 style="margin-top:12px">${escapeHtml(t.text)}</h3><p class="muted small">${t.cat} · ${t.seed?t.date+', '+t.time:'Только что'} · Уверенность AI ${t.conf?t.conf+'%':'выбрано вручную'}</p><div class="row"><button class="primary" onclick="acceptTicket(${t.id})">Принять в работу</button><button class="ghost" onclick="openReroute(${t.id})">Не мой отдел</button></div></div>`).join('')||'<div class="card muted">Нет заявок в этой очереди</div>'}<div class="card"><h3>Моя загрузка</h3><div class="kpi"><strong>${work}</strong><span class="muted small">Заявок в работе</span></div><div class="metric-line"><b>Загрузка</b><div class="barline"><i style="width:${Math.min(95,30+work*5)}%"></i></div><em>${Math.min(95,30+work*5)}%</em></div><p class="muted small">Часть показателей приведена для демонстрации.</p></div></div>`}
-function renderExec(){const t=get(cur);if(!t||t.cat!=='IT'||t.st!=='В работе'){$('executor').innerHTML='<div class="card"><h3>Нет заявки в работе</h3><p class="muted small">Откройте входящие и примите заявку в работу.</p><button class="primary" onclick="showScreen(\'inbox\')">К входящим</button></div>';return}
- $('executor').innerHTML=`<div class="grid two"><div class="card"><div class="row">${pill('','№'+t.id+' · В работе')}${pill(pc(t.prio),t.prio+' приоритет')}</div><h2 style="font-size:21px">${escapeHtml(t.text)}</h2><p class="muted small">Создана Иваном Ивановым · ${t.date}, ${t.time}</p><div class="result"><b>Рекомендация AI</b><p class="small">${t.cat} · ${DEPT[t.cat]} · ${t.conf?t.conf+'%':'выбрано вручную'}</p></div><h3 style="margin-top:18px">Действия исполнителя</h3><div class="field"><label>Статус</label><select id="executorStatus"><option>В работе</option><option>Ожидает информации</option><option>Ожидает комплектующие</option></select></div><div class="field"><label>Комментарий для автора</label><textarea id="executorComment" placeholder="Напишите, что уже проверено или что требуется от сотрудника"></textarea></div><div class="row"><button class="ghost" onclick="saveExecutorComment()">Сохранить комментарий</button><button class="primary" onclick="openComplete(${t.id})">Завершить заявку</button></div></div><div class="card"><h3>Информация о заявке</h3><div class="ticket"><div class="ticket-icon">И</div><div><b>Иван Иванов</b><p>Автор · сотрудник</p></div></div><div class="ticket"><div class="ticket-icon">IT</div><div><b>${DEPT[t.cat]}</b><p>Текущее подразделение</p></div></div><div class="ticket"><div class="ticket-icon">◷</div><div><b>Перенаправлений</b><p>${t.re}</p></div></div><button class="ghost" style="width:100%" onclick="openTicket(${t.id})">Посмотреть историю маршрута</button></div></div>`}
+ $('inbox').innerHTML=`<div class="row" style="margin-bottom:14px"><div><h3 class="section-title">Входящие заявки</h3><p class="muted small">Новые заявки из ${departmentLabel} · исполнитель Петров С.А.</p></div>${pill('',q.length+' в очереди')}</div><div class="field" style="max-width:380px"><label for="inboxDepartment">Подразделение</label><select id="inboxDepartment" onchange="setInboxDepartment(this.value)">${departmentOptions.map(([value,label])=>`<option value="${value}"${inboxDepartment===value?' selected':''}>${escapeHtml(label)}</option>`).join('')}</select></div><div class="tabs">${tab('all','Все приоритеты')}${tab('Высокий','Высокий приоритет')}${tab('Средний','Средний')}${tab('Низкий','Низкий')}</div><div class="grid two">${q.map(t=>`<div class="card inbox-item"><div class="row"><b>№${t.id}</b>${pill(pc(t.prio),t.prio)}</div><h3 style="margin-top:12px">${escapeHtml(t.text)}</h3><p class="muted small">${escapeHtml(t.cat)} · ${escapeHtml(DEPT[t.cat])} · ${t.seed?t.date+', '+t.time:'Только что'} · Уверенность AI ${t.conf?t.conf+'%':'выбрано вручную'}</p><div class="row"><button class="primary" onclick="acceptTicket(${t.id})">Принять в работу</button><button class="ghost" onclick="openReroute(${t.id})">Не мой отдел</button></div></div>`).join('')||'<div class="card muted">Нет заявок в этой очереди</div>'}<div class="card"><h3>Моя загрузка</h3><div class="kpi"><strong>${work}</strong><span class="muted small">Заявок в работе</span></div><div class="metric-line"><b>Загрузка</b><div class="barline"><i style="width:${Math.min(95,30+work*5)}%"></i></div><em>${Math.min(95,30+work*5)}%</em></div><p class="muted small">Количество активных демо-заявок.</p></div></div>`}
+function renderExec(){const t=get(cur);if(!t||t.st!=='В работе'){$('executor').innerHTML='<div class="card"><h3>Нет заявки в работе</h3><p class="muted small">Откройте входящие и примите заявку в работу.</p><button class="primary" onclick="showScreen(\'inbox\')">К входящим</button></div>';return}
+ $('executor').innerHTML=`<div class="grid two"><div class="card"><div class="row">${pill('','№'+t.id+' · В работе')}${pill(pc(t.prio),t.prio+' приоритет')}</div><h2 style="font-size:21px">${escapeHtml(t.text)}</h2><p class="muted small">Создана Иваном Ивановым · ${t.date}, ${t.time}</p><div class="result"><b>Рекомендация AI</b><p class="small">${t.cat} · ${DEPT[t.cat]} · ${t.conf?t.conf+'%':'выбрано вручную'}</p></div><h3 style="margin-top:18px">Действия исполнителя</h3><div class="field"><label>Статус</label><select id="executorStatus"><option>В работе</option><option>Ожидает информации</option><option>Ожидает комплектующие</option></select></div><div class="field"><label>Комментарий для автора</label><textarea id="executorComment" placeholder="Напишите, что уже проверено или что требуется от сотрудника"></textarea></div><div class="row"><button class="ghost" onclick="saveExecutorComment()">Сохранить комментарий</button><button class="primary" onclick="openComplete(${t.id})">Завершить заявку</button></div></div><div class="card"><h3>Информация о заявке</h3><div class="ticket"><div class="ticket-icon">И</div><div><b>Иван Иванов</b><p>Автор · сотрудник</p></div></div><div class="ticket"><div class="ticket-icon">${escapeHtml(t.cat)}</div><div><b>${DEPT[t.cat]}</b><p>Текущее подразделение</p></div></div><div class="ticket"><div class="ticket-icon">◷</div><div><b>Перенаправлений</b><p>${t.re}</p></div></div><button class="ghost" style="width:100%" onclick="openTicket(${t.id})">Посмотреть историю маршрута</button></div></div>`}
 function renderHist(){const t=get(cur);if(!t)return;
  $('history').innerHTML=`<div class="grid two"><div class="card"><div class="row"><h3>Заявка №${t.id}</h3>${pill(sc_(t.st),t.st)}</div><h2 style="font-size:20px">${escapeHtml(t.text)}</h2><p class="muted small">Создана ${t.date} в ${t.time} · Приоритет: ${t.prio.toLowerCase()}</p><div class="result" style="margin:18px 0"><div class="row"><b>Маршрут заявки</b>${pill('',rePl(t.re))}</div><p class="small muted">Текущий отдел: ${DEPT[t.cat]}</p></div><h3>История обработки</h3><div class="timeline">${t.h.map(s=>`<div class="step ${s[0]}"><strong>${s[1]}</strong><p>${escapeHtml(s[2])}</p></div>`).join('')}${t.st==='Решена'?'':'<div class="step"><strong>Решена</strong><p>Ожидает завершения</p></div>'}</div></div><div class="card"><h3>Сводка обработки</h3><div class="grid three"><div><span class="muted small">Перенаправлений</span><h2>${t.re}</h2></div><div><span class="muted small">Уверенность AI</span><h2>${t.conf?t.conf+'%':'—'}</h2></div><div><span class="muted small">Статус</span><h2 style="font-size:18px">${t.st}</h2></div></div><h3 style="margin-top:25px">Участники</h3><div class="ticket"><div class="avatar">ИИ</div><div><b>Иван Иванов</b><p>Автор заявки</p></div></div><div class="ticket"><div class="avatar" style="background:#18b981">${t.cat==='IT'?'IT':t.cat.slice(0,2)}</div><div><b>${DEPT[t.cat]}</b><p>Текущее подразделение</p></div></div></div></div>`}
 function renderAI(){const k=document.querySelectorAll('#ai .kpi strong');['87%','86%','85%','85%'].forEach((v,i)=>{if(k[i])k[i].textContent=v});
@@ -184,27 +209,30 @@ function renderRR(){const t=get(cur);if(!t)return;document.querySelector('#rerou
 function renderAll(){renderDash();renderReq();renderInbox();renderExec();renderHist();renderAI();renderMgr()}
 const _show=window.showScreen;
 window.showScreen=function(id){_show(id);if(id==='complete'){const t=get(cur);if(t)document.querySelector('#complete h3').textContent='Завершение заявки №'+t.id}if(id==='reroute')renderRR();renderAll()};
+window.getCurrentTicketId=()=>cur;
+window.setCurrentTicketId=id=>{cur=Number(id)};
 window.openTicket=id=>{cur=id;showScreen('history')};
 window.openReroute=id=>{cur=id;showScreen('reroute')};
 window.openComplete=id=>{cur=id;showScreen('complete')};
 window.toggleInbox=p=>{fil=p;renderInbox()};
-window.acceptTicket=id=>{const t=get(id);t.st='В работе';t.h.push(['done','Принята в работу','Исполнитель: Петров С.А. · '+tm()]);cur=id;toast('Заявка №'+id+' принята в работу');showScreen('executor')};
+window.setInboxDepartment=department=>{inboxDepartment=CATS.includes(department)?department:'all';renderInbox()};
+window.acceptTicket=id=>{const t=get(id);t.st='В работе';t.h.push(['done','Принята в работу','Исполнитель: Петров С.А. · '+tm()]);cur=id;saveDemoData();toast('Заявка №'+id+' принята в работу');showScreen('executor')};
 window.rerouteTicket=function(){const t=get(cur),v=$('rerouteDept').value||$('rerouteDept').selectedOptions[0].text;
  const n=v.includes('(IT)')?'IT':v.includes('(АХО)')?'АХО':v.includes('кадров')?'Кадры':v.includes('Бухгалтерия')?'Бухгалтерия':'Учебный отдел';
  if(n===t.cat){toast('Выберите другое подразделение');return}
- const old=t.cat;t.cat=n;t.st='Назначена';t.re++;sessRe++;t.h.push(['done','Перенаправлена в '+n,'Из '+old+' · причина: '+$('rerouteReason').value+' · '+tm()]);
+ const old=t.cat;t.cat=n;t.st='Назначена';t.re++;sessRe++;t.h.push(['done','Перенаправлена в '+n,'Из '+old+' · причина: '+$('rerouteReason').value+' · '+tm()]);saveDemoData();
  toast('Заявка перенаправлена: '+DEPT[n]+'. Счётчик перенаправлений обновлён');showScreen('history')};
-window.saveExecutorComment=function(){const c=$('executorComment').value.trim();if(!c){toast('Введите комментарий');return}const t=get(cur);t.h.push(['done','Комментарий исполнителя',c+' · '+tm()]);$('executorComment').value='';toast('Комментарий сохранён')};
-window.completeTicket=function(){const x=$('resolutionText').value.trim();if(!x){toast('Опишите результат выполненной работы');return}const t=get(cur);t.st='Решена';sessRes++;t.h.push(['done','Решена',x+' · '+tm()]);$('resolutionText').value='';toast('Заявка закрыта. Автору отправлено уведомление');showScreen('feedback')};
+window.saveExecutorComment=function(){const c=$('executorComment').value.trim();if(!c){toast('Введите комментарий');return}const t=get(cur);t.h.push(['done','Комментарий исполнителя',c+' · '+tm()]);saveDemoData();$('executorComment').value='';toast('Комментарий сохранён')};
+window.completeTicket=function(){const x=$('resolutionText').value.trim();if(!x){toast('Опишите результат выполненной работы');return}const t=get(cur);t.st='Решена';sessRes++;t.h.push(['done','Решена',x+' · '+tm()]);saveDemoData();$('resolutionText').value='';toast('Заявка закрыта. Автору отправлено уведомление');showScreen('feedback')};
 window.analyzeRequest=function(){const d=$('description').value.trim();if(!d){toast('Сначала опишите проблему');return}
  const sel=$('category').value,r=classify(d);let cat,manual=false,conf=r.conf,hand=false;
- if(sel!=='Автоматически'){cat=sel;hand=true}else if(r.cat&&r.conf>=70)cat=r.cat;else manual=true;
+ if(sel!=='Автоматически'){cat=sel;hand=true}else if(r.cat&&r.conf>=MIN_RECOMMENDATION_CONFIDENCE)cat=r.cat;else manual=true;
  const pr=$('priority').value.startsWith('Определить')?detectPrio(d):$('priority').value;
  $('predCategory').textContent=manual?'Не определено':cat;$('predDept').textContent=manual?'Нужен выбор вручную':DEPT[cat];
- $('predConfidence').textContent=hand?'выбрано вручную':conf+'%'+(manual?' (ниже порога 70%)':'');$('predPriority').textContent=pr;
- $('reasonText').textContent=manual?'Уверенность ниже порога 70%: система не угадывает. Выберите подразделение вручную.':hand?'Категория выбрана пользователем.':'Ключевые слова: '+r.hits.join(', ')+'. Метод: правила (демо; в продукте ruBERT или LLM).';
+ $('predConfidence').textContent=hand?'выбрано вручную':conf+'%'+(manual?' (недостаточно данных)':conf<70?' (проверьте рекомендацию)':'');$('predPriority').textContent=pr;
+ $('reasonText').textContent=manual?'Модель не уверена в категории. Выберите её вручную.':hand?'Категория выбрана пользователем.':conf<70?'Модель обучена на примерах заявок. Предварительная рекомендация: '+cat+'. Уверенность невысокая — проверьте категорию перед отправкой.':'Предварительная рекомендация модели, обученной на размеченных заявках.';
  $('confirmCategory').value=manual?'':cat;last={text:d,cat:r.cat,conf:hand?null:conf,pr,manual};
- $('analysisResult').style.display='block';toast(manual?'Нужно уточнение: выберите подразделение':'AI-анализ завершён (демо-правила)')};
+ $('analysisResult').style.display='block';toast(manual?'Нужно уточнение: выберите подразделение':conf<70?'Рекомендация готова — проверьте категорию':'Рекомендация модели готова')};
 window.submitTicket=function(){const d=$('description').value.trim();if(!d){toast('Добавьте описание заявки');return}
  if(!last||last.text!==d){toast('Сначала нажмите «Проанализировать»');return}
  const cat=$('confirmCategory').value;if(!cat){toast('Выберите подразделение вручную');return}
@@ -212,7 +240,7 @@ window.submitTicket=function(){const d=$('description').value.trim();if(!d){toas
  h.push(['done','Классифицирована AI',last.manual?'Уверенность '+last.conf+'% ниже порога, подразделение выбрано вручную · '+x:'Категория '+last.cat+' · уверенность '+last.conf+'% · '+x]);
  if(last.cat&&cat!==last.cat&&!last.manual)h.push(['done','Категория изменена вручную',last.cat+' → '+cat+' (запись для дообучения)']);
  h.push(['done','Назначена в '+cat,'Маршрутизация · '+x]);
- T.unshift({id,text:d,cat,conf:last.manual?null:last.conf,prio:last.pr,st:'Назначена',date:dt(),time:x,re:0,h});cur=id;last=null;
+ T.unshift({id,text:d,cat,conf:last.manual?null:last.conf,prio:last.pr,st:'Назначена',date:dt(),time:x,re:0,h});cur=id;last=null;saveDemoData();
  $('description').value='';$('category').selectedIndex=0;$('priority').selectedIndex=0;$('analysisResult').style.display='none';
  toast('Заявка №'+id+' создана. Роль «Исполнитель» увидит её во входящих');showScreen('requests')};
 // роли и компактное меню
@@ -220,14 +248,471 @@ const meta={};document.querySelectorAll('#sideNav button').forEach(b=>meta[b.dat
 const ROLES={emp:{n:'Сотрудник',s:['dashboard','create','requests','notifications','profile']},exe:{n:'Исполнитель',s:['inbox','executor','notifications','profile']},mgr:{n:'Руководитель',s:['manager','departments','workload','ai','reports']}};
 function setRole(r){const nav=$('sideNav');nav.innerHTML=ROLES[r].s.map(s=>`<button data-screen="${s}"><span class="ico">${meta[s].i}</span>${meta[s].l}</button>`).join('');
  nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
+ const mobile=$('mobileNav');mobile.innerHTML=ROLES[r].s.slice(0,5).map(s=>`<button data-screen="${s}">${meta[s].i}<br>${meta[s].l}</button>`).join('');
+ mobile.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
  document.querySelector('.user small').textContent=ROLES[r].n+' · Демо-режим';const N={emp:['Иван Иванов','ИИ'],exe:['Петров С.А.','ПС'],mgr:['Сидорова Е.В.','СЕ']}[r];document.querySelector('.user .avatar').textContent=N[1];document.querySelector('.user small').previousSibling.textContent=N[0];showScreen(ROLES[r].s[0])}
+window.setDemoRole=setRole;
 document.querySelector('.user').style.marginTop='0';
 document.querySelector('.user').insertAdjacentHTML('beforebegin','<div style="margin-top:auto;padding:0 6px 14px"><label style="font-size:11px;color:#bfc3e8;display:block;margin-bottom:6px">Роль в демо</label><select id="roleSel" style="width:100%;padding:10px;border-radius:11px;border:1px solid #414574;background:#2c3068;color:#fff"><option value="emp">Сотрудник</option><option value="exe">Исполнитель</option><option value="mgr">Руководитель</option></select></div>');
 $('roleSel').onchange=e=>setRole(e.target.value);
-document.querySelectorAll('.mobile-nav button').forEach(b=>b.addEventListener('click',()=>{}));
 setRole('emp');
 })();
 </script>
+<template id="disabled-api-integration">
+<script>
+// === ИНТЕГРАЦИЯ ВАШЕГО ПРОТОТИПА С API ===
 
+// 1. Модификация AI-анализа на экране создания заявки
+const originalAnalyze = window.analyzeRequest;
+window.analyzeRequest = async function() {
+    const d = document.getElementById('description').value.trim();
+    if (!d) { toast('Сначала опишите проблему'); return; }
+
+    const selectedCategory = document.getElementById('category').value;
+    if (selectedCategory !== 'Автоматически') {
+        originalAnalyze();
+        const priority = document.getElementById('priority').value === 'Определить автоматически'
+            ? window.detectRequestPriority(d)
+            : document.getElementById('priority').value;
+        window.setPendingClassification?.(d, selectedCategory, null, priority);
+        document.getElementById('predCategory').textContent = selectedCategory;
+        document.getElementById('predConfidence').textContent = 'выбрано вручную';
+        document.getElementById('predPriority').textContent = priority;
+        document.getElementById('reasonText').textContent = 'Категория выбрана пользователем.';
+        toast('Категория выбрана вручную');
+        return;
+    }
+
+    // Пытаемся использовать реальный API
+    if (window.RouteDeskAPI) {
+        const result = await RouteDeskAPI.classify(d);
+        if (result) {
+            const priority = document.getElementById('priority').value === 'Определить автоматически'
+                ? window.detectRequestPriority(d)
+                : document.getElementById('priority').value;
+            const categoryIsKnown = ['IT', 'АХО', 'Кадры', 'Бухгалтерия', 'Учебный отдел'].includes(result.category);
+            window.setPendingClassification?.(d, categoryIsKnown ? result.category : null, Math.round(result.confidence * 100), priority);
+            document.getElementById('predCategory').textContent = categoryIsKnown ? result.category : 'Не определено';
+            document.getElementById('predDept').textContent = result.department || 'Нужен выбор вручную';
+            document.getElementById('predConfidence').textContent = Math.round(result.confidence * 100) + '%';
+            document.getElementById('predPriority').textContent = priority;
+            document.getElementById('confirmCategory').value = categoryIsKnown ? result.category : '';
+            document.getElementById('reasonText').textContent = result.needs_review
+                ? `Модель ${result.model_name} предложила «${result.category}» с низкой уверенностью. Проверьте результат или выберите категорию вручную.`
+                : `Модель ${result.model_name} определила категорию «${result.category}».`;
+            document.getElementById('analysisResult').style.display = 'block';
+            toast(result.needs_review ? 'AI-анализ готов — проверьте категорию' : 'AI-анализ выполнен через API');
+            return;
+        }
+        toast('Не удалось связаться с AI API. Используется демо-классификация.');
+    }
+
+    // Fallback на демо-логику, если API недоступен
+    originalAnalyze();
+};
+
+// 2. Модификация отправки заявки
+const originalSubmit = window.submitTicket;
+window.submitTicket = async function() {
+    const d = document.getElementById('description').value.trim();
+    if (!d) { toast('Добавьте описание заявки'); return; }
+
+    if (window.RouteDeskAPI && RouteDeskAPI.isConnected()) {
+        const cat = document.getElementById('confirmCategory').value;
+        const selectedPriority = document.getElementById('priority').value;
+        const displayedPriority = document.getElementById('predPriority').textContent;
+        const priority = {
+            'Низкий': 'low',
+            'Средний': 'normal',
+            'Высокий': 'high'
+        }[selectedPriority === 'Определить автоматически' ? displayedPriority : selectedPriority] || 'normal';
+
+        if (!cat) { toast('Выберите подразделение вручную'); return; }
+
+        const ticket = await RouteDeskAPI.createTicket(d, priority, true, cat);
+        if (ticket) {
+            toast(`✅ Заявка #${ticket.id} создана в базе данных!`);
+            document.getElementById('description').value = '';
+            document.getElementById('category').selectedIndex = 0;
+            document.getElementById('priority').selectedIndex = 0;
+            document.getElementById('analysisResult').style.display = 'none';
+            showScreen('requests');
+            return;
+        }
+        toast('Не удалось создать заявку в базе данных. Проверьте подключение и права доступа.');
+        return;
+    }
+
+    // Fallback на демо-логику
+    originalSubmit();
+};
+
+// 3. Обновление списка заявок из базы данных
+const originalShowScreen = window.showScreen;
+const apiStatus = {new:'Новая', assigned:'Назначена', in_progress:'В работе', resolved:'Решена'};
+const apiPriority = {low:'Низкий', normal:'Средний', high:'Высокий', urgent:'Срочный'};
+const categoryForDepartment = text => text.includes('(АХО)') ? 'АХО'
+    : text.includes('кадров') ? 'Кадры'
+    : text.includes('Бухгалтерия') ? 'Бухгалтерия'
+    : text.includes('Учебный') ? 'Учебный отдел'
+    : 'IT';
+let apiTickets = [];
+let apiRerouteTicketId = null;
+const escapeApiHtml = value => String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[char]));
+async function refreshApiTickets() {
+    if (!window.RouteDeskAPI || !RouteDeskAPI.isConnected()) return;
+    const tickets = await RouteDeskAPI.getTickets();
+    apiTickets = tickets;
+    const badge = (className, text) => `<span class="pill ${className}">${escapeHtml(text)}</span>`;
+    document.getElementById('requestsTable').innerHTML = tickets.map(t => {
+        const status = apiStatus[t.status] || t.status;
+        const priority = apiPriority[t.priority] || t.priority;
+        const statusClass = status === 'Решена' ? 'green' : status === 'Назначена' ? 'orange' : '';
+        const priorityClass = priority === 'Высокий' || priority === 'Срочный' ? 'red' : priority === 'Низкий' ? 'green' : 'orange';
+        return `<tr><td>#${Number(t.id)}</td><td>${escapeApiHtml(t.description)}</td><td>${escapeApiHtml(t.category)}</td><td>${badge(statusClass, status)}</td><td>${badge(priorityClass, priority)}</td><td>${new Date(t.created_at).toLocaleDateString('ru-RU')}</td></tr>`;
+    }).join('');
+}
+async function refreshApiInbox() {
+    if (!window.RouteDeskAPI || !RouteDeskAPI.isConnected()) return;
+    const tickets = await RouteDeskAPI.getTickets();
+    apiTickets = tickets;
+    const queue = tickets.filter(ticket => ticket.status === 'new');
+    const priority = {urgent: 0, high: 1, normal: 2, low: 3};
+    queue.sort((a, b) => (priority[a.priority] ?? 4) - (priority[b.priority] ?? 4));
+    const badge = (className, text) => `<span class="pill ${className}">${escapeApiHtml(text)}</span>`;
+    document.getElementById('inbox').innerHTML = `
+        <div class="row" style="margin-bottom:14px"><div><h3 class="section-title">Входящие заявки</h3>
+        <p class="muted small">Очередь вашего подразделения</p></div>${badge('', `${queue.length} новых`)}</div>
+        <div class="grid two">${queue.map(ticket => {
+            const level = apiPriority[ticket.priority] || ticket.priority;
+            const levelClass = level === 'Высокий' || level === 'Срочный' ? 'red' : level === 'Низкий' ? 'green' : 'orange';
+            return `<div class="card inbox-item"><div class="row"><b>№${Number(ticket.id)}</b>${badge(levelClass, level)}</div>
+                <h3 style="margin-top:12px">${escapeApiHtml(ticket.description)}</h3>
+                <p class="muted small">${escapeApiHtml(ticket.category)} · ${new Date(ticket.created_at).toLocaleDateString('ru-RU')}</p>
+                <div class="row"><button class="primary" onclick="acceptTicket(${Number(ticket.id)})">Принять в работу</button>
+                <button class="ghost" onclick="openApiReroute(${Number(ticket.id)})">Не мой отдел</button></div></div>`;
+        }).join('') || '<div class="card muted">Нет заявок в этой очереди</div>'}</div>`;
+}
+window.showScreen = function(id) {
+    originalShowScreen(id);
+    if (id === 'requests') refreshApiTickets();
+    if (id === 'inbox') refreshApiInbox();
+    if (['dashboard', 'manager', 'departments', 'workload'].includes(id) && window.refreshRouteDeskData) {
+        refreshRouteDeskData();
+    }
+    if (id === 'reroute' && apiRerouteTicketId !== null) {
+        const ticket = apiTickets.find(item => Number(item.id) === apiRerouteTicketId);
+        const title = document.querySelector('#reroute h3');
+        if (title) title.textContent = `Перенаправление заявки №${apiRerouteTicketId}`;
+        const select = document.getElementById('rerouteDept');
+        if (ticket && select) {
+            const option = [...select.options].find(item => categoryForDepartment(item.text) !== ticket.category);
+            if (option) select.value = option.value || option.text;
+        }
+        const timeline = document.querySelector('#reroute .timeline');
+        if (timeline) timeline.innerHTML = '<div class="step done"><strong>Текущий отдел</strong><p>Заявка будет передана после подтверждения</p></div>';
+    }
+};
+window.openApiReroute = id => {
+    apiRerouteTicketId = Number(id);
+    window.setCurrentTicketId(apiRerouteTicketId);
+    showScreen('reroute');
+};
+
+// 4. Принятие заявки исполнителем через API
+const originalAccept = window.acceptTicket;
+window.acceptTicket = async function(id) {
+    if (window.RouteDeskAPI && RouteDeskAPI.isConnected()) {
+        const success = await RouteDeskAPI.acceptTicket(id);
+        if (success) {
+            toast(`✅ Заявка #${id} принята в работу (сохранено в БД)`);
+            refreshApiInbox();
+            return;
+        }
+        toast('Не удалось принять заявку в базе данных. Проверьте подключение и права доступа.');
+        return;
+    }
+    originalAccept(id);
+};
+
+// 5. Перенаправление заявки через API
+const originalReroute = window.rerouteTicket;
+window.rerouteTicket = async function() {
+    const deptSelect = document.getElementById('rerouteDept');
+    const reasonSelect = document.getElementById('rerouteReason');
+    const newDept = deptSelect.value || deptSelect.selectedOptions[0].text;
+
+    // Извлекаем категорию из названия отдела
+    let category = 'IT';
+    if (newDept.includes('АХО')) category = 'АХО';
+    else if (newDept.includes('кадров')) category = 'Кадры';
+    else if (newDept.includes('Бухгалтерия')) category = 'Бухгалтерия';
+    else if (newDept.includes('Учебный')) category = 'Учебный отдел';
+
+    if (window.RouteDeskAPI && RouteDeskAPI.isConnected()) {
+        if (apiRerouteTicketId === null) {
+            toast('Сначала выберите заявку во входящих');
+            showScreen('inbox');
+            return;
+        }
+        const success = await RouteDeskAPI.rerouteTicket(apiRerouteTicketId, category, reasonSelect.value);
+        if (success) {
+            apiRerouteTicketId = null;
+            toast(`✅ Заявка перенаправлена в ${category} (сохранено в БД)`);
+            showScreen('inbox');
+            return;
+        }
+        toast('Не удалось перенаправить заявку в базе данных. Проверьте подключение и права доступа.');
+        return;
+    }
+    originalReroute();
+};
+
+const apiCategoryNames = ['IT', 'АХО', 'Кадры', 'Бухгалтерия', 'Учебный отдел'];
+const apiCategoryColors = {'IT':'#5638dc', 'АХО':'#4389f5', 'Кадры':'#f7b24b', 'Бухгалтерия':'#e88cae', 'Учебный отдел':'#8ac9d0'};
+let refreshInProgress = false;
+let refreshTimer = null;
+function setConnectionStatus(message, connected = false) {
+    const status = document.getElementById('apiConnectionStatus');
+    if (status) {
+        status.textContent = message;
+        status.title = connected ? 'Данные загружаются из RouteDesk API' : 'Показаны демонстрационные данные';
+        status.classList.toggle('green', connected);
+        status.classList.toggle('orange', !connected);
+    }
+}
+function readableHours(value) {
+    return value == null ? '—' : `${Number(value).toFixed(1)} ч`;
+}
+function apiTicketStatus(status) {
+    return apiStatus[status] || status || 'Неизвестно';
+}
+function renderApiTickets(tickets) {
+    const tbody = document.getElementById('requestsTable');
+    if (tbody) {
+        tbody.innerHTML = tickets.map(ticket => {
+            const status = apiTicketStatus(ticket.status);
+            const priority = apiPriority[ticket.priority] || ticket.priority;
+            const statusClass = status === 'Решена' ? 'green' : status === 'Назначена' ? 'orange' : '';
+            const priorityClass = priority === 'Высокий' || priority === 'Срочный' ? 'red' : priority === 'Низкий' ? 'green' : 'orange';
+            return `<tr><td>#${Number(ticket.id)}</td><td>${escapeApiHtml(ticket.description)}</td><td>${escapeApiHtml(ticket.category)}</td><td><span class="pill ${statusClass}">${escapeApiHtml(status)}</span></td><td><span class="pill ${priorityClass}">${escapeApiHtml(priority)}</span></td><td>${new Date(ticket.created_at).toLocaleDateString('ru-RU')}</td></tr>`;
+        }).join('') || '<tr><td colspan="6" class="muted">Заявок пока нет</td></tr>';
+    }
+
+    const recent = document.getElementById('recentList');
+    if (recent) {
+        recent.innerHTML = tickets.slice(0, 5).map(ticket => {
+            const status = apiTicketStatus(ticket.status);
+            const statusClass = status === 'Решена' ? 'green' : status === 'Назначена' ? 'orange' : '';
+            return `<div class="ticket"><div class="ticket-icon">▣</div><div style="flex:1"><b>${escapeApiHtml(ticket.description)}</b><p>№${Number(ticket.id)} · ${escapeApiHtml(ticket.category)} · ${new Date(ticket.created_at).toLocaleString('ru-RU')}</p></div><span class="pill ${statusClass}">${escapeApiHtml(status)}</span></div>`;
+        }).join('') || '<p class="muted small">Заявок пока нет</p>';
+    }
+}
+function renderApiDashboard(tickets, overview) {
+    const kpis = document.querySelectorAll('#dashboard .kpi strong');
+    if (kpis.length >= 4) {
+        kpis[0].textContent = overview.total_tickets;
+        kpis[1].textContent = overview.resolved_tickets;
+        kpis[2].textContent = overview.reroute_events;
+        kpis[3].textContent = readableHours(overview.average_resolution_hours);
+    }
+    const counts = Object.fromEntries(apiCategoryNames.map(category => [
+        category, tickets.filter(ticket => ticket.category === category).length
+    ]));
+    const total = tickets.length || 0;
+    const donut = document.getElementById('donut');
+    if (donut) {
+        let current = 0;
+        const segments = apiCategoryNames.map(category => {
+            const end = current + (total ? counts[category] / total * 100 : 0);
+            const segment = `${apiCategoryColors[category]} ${current}% ${end}%`;
+            current = end;
+            return segment;
+        });
+        donut.style.background = total
+            ? `conic-gradient(${segments.join(',')})`
+            : 'conic-gradient(#e7e8fb 0% 100%)';
+        donut.dataset.total = total;
+        document.querySelectorAll('#dashboard .legend span').forEach((item, index) => {
+            const value = item.querySelector('b');
+            if (value) value.textContent = `${total ? Math.round(counts[apiCategoryNames[index]] / total * 100) : 0}%`;
+        });
+    }
+}
+function renderApiManager(overview, activity, departments) {
+    const kpis = document.querySelectorAll('#manager .kpi strong');
+    const total = Number(overview.total_tickets) || 0;
+    const reroutes = Number(overview.reroute_events) || 0;
+    if (kpis.length >= 4) {
+        kpis[0].textContent = total;
+        kpis[1].textContent = readableHours(overview.average_resolution_hours);
+        kpis[2].textContent = `${total ? Math.round(Math.max(0, total - reroutes) / total * 100) : 0}%`;
+        kpis[3].textContent = `${total ? Math.round(reroutes / total * 100) : 0}%`;
+    }
+
+    const stateCard = document.querySelector('#manager .grid.two .card:nth-child(2)');
+    if (stateCard) {
+        stateCard.innerHTML = `<h3>Состояние заявок</h3>
+            <div class="metric-line"><b>Открыто</b><div class="barline"><i style="width:${total ? Math.min(100, overview.open_tickets / total * 100) : 0}%"></i></div><em>${overview.open_tickets}</em></div>
+            <div class="metric-line"><b>Решено</b><div class="barline"><i style="width:${total ? overview.resolved_tickets / total * 100 : 0}%;background:var(--green)"></i></div><em>${overview.resolved_tickets}</em></div>
+            <p class="small muted">Среднее время решения: ${readableHours(overview.average_resolution_hours)}. Данные из базы, без расчётного SLA.</p>
+            <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+            <div class="row"><span class="muted small">Перенаправления</span><b>${reroutes}</b></div>`;
+    }
+
+    const chart = document.querySelector('#manager svg.chart');
+    if (chart && Array.isArray(activity)) renderApiActivityChart(chart, activity);
+
+    if (Array.isArray(departments)) renderApiDepartments(departments);
+}
+function renderApiActivityChart(chart, activity) {
+    const width = 600, left = 38, right = 580, top = 25, bottom = 185;
+    const max = Math.max(1, ...activity.flatMap(day => [day.created, day.resolved]));
+    const points = key => activity.map((day, index) => {
+        const x = left + (activity.length > 1 ? index * (right - left) / (activity.length - 1) : (right - left) / 2);
+        const y = bottom - day[key] / max * (bottom - top);
+        return `${x},${y}`;
+    }).join(' ');
+    chart.innerHTML = `<g stroke="#ecebfa"><path d="M${left} 25H${right}M${left} 78H${right}M${left} 132H${right}M${left} ${bottom}H${right}"/></g>
+        <polyline points="${points('created')}" fill="none" stroke="#654be6" stroke-width="4" stroke-linecap="round"/>
+        <polyline points="${points('resolved')}" fill="none" stroke="#4389f5" stroke-width="3" stroke-linecap="round"/>
+        <g fill="#7b80a6" font-size="12">${activity.map((day, index) => {
+            const x = left + (activity.length > 1 ? index * (right - left) / (activity.length - 1) : (right - left) / 2);
+            return `<text x="${x - 12}" y="207">${new Date(`${day.date}T00:00:00`).toLocaleDateString('ru-RU', {day:'2-digit',month:'2-digit'})}</text>`;
+        }).join('')}</g>`;
+}
+function renderApiDepartments(departments) {
+    const ordered = apiCategoryNames.map(category => departments.find(item => item.category === category)).filter(Boolean);
+    const table = document.querySelector('#departments table');
+    if (table) {
+        table.querySelector('thead').innerHTML = '<tr><th>Подразделение</th><th>Заявок</th><th>Открыто</th><th>Решено</th><th>Перенаправления</th><th>Среднее время</th></tr>';
+        table.querySelector('tbody').innerHTML = ordered.map(item => `<tr><td><b>${escapeApiHtml(item.category)}</b><div class="small muted">${escapeApiHtml(item.department)}</div></td><td>${item.tickets}</td><td>${item.open_tickets}</td><td>${item.resolved_tickets}</td><td>${item.reroute_events}</td><td>${readableHours(item.average_resolution_hours)}</td></tr>`).join('');
+    }
+    const cards = document.querySelectorAll('#departments .grid.two .card');
+    const renderBars = (title, key) => `<h3>${title}</h3>${ordered.map(item => {
+        const value = Number(item[key]) || 0;
+        const max = Math.max(1, ...ordered.map(entry => Number(entry[key]) || 0));
+        return `<div class="metric-line"><b>${escapeApiHtml(item.category)}</b><div class="barline"><i style="width:${Math.round(value / max * 100)}%"></i></div><em>${value}</em></div>`;
+    }).join('')}`;
+    if (cards[0]) cards[0].innerHTML = renderBars('Заявки по подразделениям', 'tickets');
+    if (cards[1]) cards[1].innerHTML = renderBars('Перенаправления', 'reroute_events');
+}
+function renderApiWorkload(tickets) {
+    const cards = document.querySelectorAll('#workload .kpi');
+    const fresh = tickets.filter(ticket => ticket.status === 'new').length;
+    const inProgress = tickets.filter(ticket => ticket.status === 'in_progress').length;
+    const highPriority = tickets.filter(ticket => ['high', 'urgent'].includes(ticket.priority) && ticket.status !== 'resolved').length;
+    const values = [fresh, inProgress, highPriority];
+    const labels = ['В очереди', 'В работе', 'Высокий приоритет'];
+    cards.forEach((card, index) => {
+        const value = card.querySelector('strong');
+        const label = card.querySelector('.small');
+        if (value) value.textContent = values[index] ?? 0;
+        if (label) label.textContent = labels[index] || '';
+    });
+}
+window.refreshRouteDeskData = async function(manual = false) {
+    if (!window.RouteDeskAPI || !RouteDeskAPI.isConnected()) {
+        setConnectionStatus('Демо');
+        if (manual) {
+            document.getElementById('dataUpdatedAt').textContent = 'Чтобы загрузить актуальные данные, подключитесь к API.';
+            toggleApiLogin(true);
+        }
+        return;
+    }
+    if (refreshInProgress) return;
+    refreshInProgress = true;
+    setConnectionStatus('Обновление…', true);
+    try {
+        const [tickets, overview, activity] = await Promise.all([
+            RouteDeskAPI.getTickets(),
+            RouteDeskAPI.getAnalytics(),
+            RouteDeskAPI.getActivity(7)
+        ]);
+        if (!tickets || !overview || !activity) {
+            setConnectionStatus('Ошибка обновления');
+            document.getElementById('dataUpdatedAt').textContent = 'Не удалось получить данные. Проверьте авторизацию и права доступа.';
+            if (manual) toast('Не удалось обновить данные. Возможно, истёк срок входа.');
+            return;
+        }
+
+        renderApiTickets(tickets);
+        renderApiDashboard(tickets, overview);
+        renderApiWorkload(tickets);
+        const currentUser = RouteDeskAPI.getCurrentUser();
+        let departments = null;
+        if (currentUser?.role === 'manager') departments = await RouteDeskAPI.getDepartments();
+        renderApiManager(overview, activity, departments);
+        if (currentUser?.role === 'manager' && !departments) {
+            setConnectionStatus('Частичные данные');
+            document.getElementById('dataUpdatedAt').textContent = 'Обновлены заявки; аналитика подразделений недоступна для этой учётной записи.';
+            if (manual) toast('Для аналитики подразделений войдите как руководитель.');
+            return;
+        }
+        if (currentUser?.role === 'executor' && document.getElementById('inbox').classList.contains('active')) {
+            await refreshApiInbox();
+        }
+        setConnectionStatus('API подключён', true);
+        document.getElementById('dataUpdatedAt').textContent = `Обновлено ${new Date().toLocaleTimeString('ru-RU')} · автообновление каждые 20 сек`;
+    } catch (error) {
+        console.error('Обновление данных RouteDesk не удалось:', error);
+        setConnectionStatus('Ошибка обновления');
+        document.getElementById('dataUpdatedAt').textContent = 'Ошибка при получении данных из API.';
+        if (manual) toast('Ошибка при обновлении данных из API.');
+    } finally {
+        refreshInProgress = false;
+    }
+};
+window.toggleApiLogin = function(forceOpen) {
+    const panel = document.getElementById('apiLoginPanel');
+    if (!panel) return;
+    panel.style.display = forceOpen === undefined ? (panel.style.display === 'none' ? 'block' : 'none') : (forceOpen ? 'block' : 'none');
+};
+window.loginToRouteDesk = async function() {
+    const email = document.getElementById('apiLoginEmail').value.trim();
+    const password = document.getElementById('apiLoginPassword').value;
+    const error = document.getElementById('apiLoginError');
+    error.style.display = 'none';
+    const success = await RouteDeskAPI.login(email, password);
+    if (!success) {
+        error.textContent = RouteDeskAPI.getLastError?.() || 'Не удалось войти. Проверьте email, пароль и доступность API.';
+        error.style.display = 'block';
+        return;
+    }
+    document.getElementById('apiLoginPanel').style.display = 'none';
+    document.getElementById('apiLoginToggle').textContent = 'Выйти';
+    document.getElementById('apiLoginToggle').onclick = window.logoutRouteDesk;
+    const roleSelector = document.getElementById('roleSel');
+    if (roleSelector) roleSelector.parentElement.style.display = 'none';
+    await refreshRouteDeskData(true);
+};
+window.logoutRouteDesk = function() {
+    RouteDeskAPI.logout();
+    const roleSelector = document.getElementById('roleSel');
+    if (roleSelector) roleSelector.parentElement.style.display = '';
+    const button = document.getElementById('apiLoginToggle');
+    button.textContent = 'Подключить данные';
+    button.onclick = () => toggleApiLogin(true);
+    setConnectionStatus('Демо');
+    document.getElementById('dataUpdatedAt').textContent = 'Демо-данные · API не подключён';
+    toggleApiLogin(true);
+};
+function startApiPolling() {
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshRouteDeskData();
+    refreshTimer = setInterval(() => {
+        if (RouteDeskAPI.isConnected()) refreshRouteDeskData();
+    }, 20000);
+}
+window.addEventListener('DOMContentLoaded', startApiPolling);
+if (RouteDeskAPI.isConnected()) {
+    document.getElementById('apiLoginToggle').textContent = 'Выйти';
+    document.getElementById('apiLoginToggle').onclick = window.logoutRouteDesk;
+}
+
+console.log('🔗 Интеграция прототипа с API активирована');
+</template>
 </body>
 </html>
