@@ -1,3 +1,4 @@
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
@@ -56,6 +57,10 @@ def executors(user: User = Depends(require_roles("manager")), db: Session = Depe
         .order_by(User.department_id, User.full_name)
         .all()
     )
+    workers_by_department = defaultdict(list)
+    for worker in workers:
+        workers_by_department[worker.department_id].append(worker)
+
     worker_ids = [worker.id for worker in workers]
     tickets = (
         db.query(Ticket)
@@ -68,12 +73,25 @@ def executors(user: User = Depends(require_roles("manager")), db: Session = Depe
         department.id: department.name
         for department in db.query(Department).all()
     }
+    tickets_by_assignee = defaultdict(list)
+    for ticket in tickets:
+        tickets_by_assignee[ticket.assignee_id].append(ticket)
+
+    scores = []
+    for department_workers in workers_by_department.values():
+        department_tickets = [
+            ticket
+            for worker in department_workers
+            for ticket in tickets_by_assignee[worker.id]
+        ]
+        scores.extend(build_executor_scores(department_workers, department_tickets))
+
     return [
         {
             **item,
             "department": departments_by_id.get(item["department_id"]),
         }
-        for item in build_executor_scores(workers, tickets)
+        for item in scores
     ]
 
 

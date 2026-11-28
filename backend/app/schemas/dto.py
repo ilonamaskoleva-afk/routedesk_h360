@@ -20,6 +20,8 @@ class ExecutorRecommendationOut(BaseModel):
     assigned_tickets: int
     active_tickets: int
     completed_last_30_days: int
+    resolution_sample_size_30d: int
+    comparison_count: int
     average_resolution_hours: float | None
     score: int | None
     score_basis: dict[str, int]
@@ -32,6 +34,7 @@ class ClassifyOut(BaseModel):
     confidence: float
     model_name: str
     needs_review: bool
+    clarifying_questions: list[str] = Field(default_factory=list)
     suggested_priority: str | None = None
     object: str | None = None
     location: str | None = None

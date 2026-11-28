@@ -144,6 +144,15 @@ async function classifyViaApi(text){if(!window.RouteDeskAPI||!RouteDeskAPI.isCon
 function detectPrio(t){t=norm(t);if(/срочн|горит|немедленн|сегодня|завтра|авари|протека|затоп|до \d{1,2}[:.]\d{2}/.test(t))return 'Высокий';if(/не срочно|когда будет время|в течение недели/.test(t))return 'Низкий';return 'Средний'}
 window.detectRequestPriority=detectPrio;
 const $=id=>document.getElementById(id);
+function renderLiveClassificationGuide(){
+ const screen=$('classification');
+ if(!screen)return;
+ screen.innerHTML=`<div class="card"><h3>Результат AI-классификации</h3>
+  <p>Здесь больше нет заранее заданного примера и фиктивного процента. Введите реальное обращение — RouteDesk покажет ответ модели и задаст уточняющие вопросы, если для маршрутизации не хватает данных.</p>
+  <p class="small muted">Вопросы строятся по недостающим сведениям (например, объекту или месту). При низкой оценке сходства потребуется проверить категорию вручную.</p>
+  <button class="primary" onclick="showScreen('create')">Перейти к анализу обращения</button></div>`;
+}
+renderLiveClassificationGuide();
 const tm=()=>new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 const dt=()=>new Date().toLocaleDateString('ru-RU');
 const H=(a)=>a.map(x=>['done',x[0],x[1]]);
@@ -154,6 +163,7 @@ let T=[
 {id:2484,text:'Не работает принтер на 2 этаже',cat:'IT',seed:'IT',conf:78,prio:'Средний',st:'Назначена',date:'29.10.2026',time:'14:20',re:0,h:H([['Заявка создана','Иван Иванов · 14:20'],['Классифицирована AI','Категория IT · уверенность 78% · 14:20'],['Назначена в IT','Маршрутизация · 14:21']])},
 {id:2483,text:'Настроить доступ к общей папке',cat:'IT',seed:'IT',conf:73,prio:'Низкий',st:'Назначена',date:'29.10.2026',time:'13:55',re:0,h:H([['Заявка создана','Иван Иванов · 13:55'],['Классифицирована AI','Категория IT · уверенность 73% · 13:55'],['Назначена в IT','Маршрутизация · 13:56']])}];
 let cur=2487,nextId=2488,sessRe=0,sessRes=0,fil='all',inboxDepartment='all',last=null;
+let pendingClarificationQuestions=[],clarificationAnswered=true;
 const INITIAL_TICKETS=JSON.parse(JSON.stringify(T));
 const DEMO_STORAGE_KEY='routedesk_demo_state_v1';
 function loadDemoData(){try{const raw=localStorage.getItem(DEMO_STORAGE_KEY);if(!raw)return;
@@ -167,11 +177,11 @@ function saveDemoData(){try{localStorage.setItem(DEMO_STORAGE_KEY,JSON.stringify
  catch(error){console.error('Не удалось сохранить демо-данные:',error);$('demoStorageStatus').textContent='Изменения не сохранены после закрытия страницы';toast('Не удалось сохранить демо-данные в этом браузере')}}
 function resetDemoData(){if(!confirm('Сбросить демо и удалить созданные в этом браузере заявки?'))return;
  try{localStorage.removeItem(DEMO_STORAGE_KEY)}catch(error){console.error('Не удалось очистить сохранённые демо-данные:',error);toast('Не удалось сбросить сохранённые данные');return}
- T=JSON.parse(JSON.stringify(INITIAL_TICKETS));cur=2487;nextId=2488;sessRe=0;sessRes=0;fil='all';inboxDepartment='all';last=null;
+ T=JSON.parse(JSON.stringify(INITIAL_TICKETS));cur=2487;nextId=2488;sessRe=0;sessRes=0;fil='all';inboxDepartment='all';last=null;pendingClarificationQuestions=[];clarificationAnswered=true;
  $('description').value='';$('attachment').value='';$('fileName').textContent='Файл не выбран';$('analysisResult').style.display='none';
  $('demoStorageStatus').textContent='Демо-данные · сохранены в этом браузере';setRole('emp');renderAll();toast('Демо возвращено к исходным данным')}
 loadDemoData();
-window.setPendingClassification=(text,cat,conf,pr)=>{last={text,cat,conf,pr,manual:false}};
+window.setPendingClassification=(text,cat,conf,pr)=>{last={text,cat,conf,pr,manual:false};pendingClarificationQuestions=[];clarificationAnswered=true};
 const get=id=>T.find(t=>t.id===id);
 const pc=p=>p==='Высокий'?'red':p==='Средний'?'orange':'green';
 const sc_=s=>s==='Решена'?'green':s==='Назначена'?'orange':'';
@@ -226,36 +236,77 @@ window.rerouteTicket=function(){const t=get(cur),v=$('rerouteDept').value||$('re
  toast('Заявка перенаправлена: '+DEPT[n]+'. Счётчик перенаправлений обновлён');showScreen('history')};
 window.saveExecutorComment=function(){const c=$('executorComment').value.trim();if(!c){toast('Введите комментарий');return}const t=get(cur);t.h.push(['done','Комментарий исполнителя',c+' · '+tm()]);saveDemoData();$('executorComment').value='';toast('Комментарий сохранён')};
 window.completeTicket=function(){const x=$('resolutionText').value.trim();if(!x){toast('Опишите результат выполненной работы');return}const t=get(cur);t.st='Решена';sessRes++;t.h.push(['done','Решена',x+' · '+tm()]);saveDemoData();$('resolutionText').value='';toast('Заявка закрыта. Автору отправлено уведомление');showScreen('feedback')};
+function renderClarificationQuestions(questions){
+ let panel=$('clarificationPanel');
+ if(!panel){
+  panel=document.createElement('div');panel.id='clarificationPanel';
+  $('confirmCategory').closest('.field').before(panel);
+ }
+ if(!questions.length){panel.hidden=true;panel.innerHTML='';return}
+ panel.hidden=false;
+ panel.innerHTML=`<div class="result" style="margin-top:14px"><b>Нужно уточнение для маршрутизации</b>
+  <p class="small muted">Ответ добавится к обращению, после чего RouteDesk повторит анализ. Если не хотите отвечать, выберите категорию вручную.</p>
+  <ul>${questions.map(question=>`<li>${escapeHtml(question)}</li>`).join('')}</ul>
+  <div class="field"><label for="clarificationAnswer">Ваш ответ</label>
+  <textarea id="clarificationAnswer" rows="3" placeholder="Например: корпус 2, аудитория 305"></textarea></div>
+  <button class="ghost" type="button" onclick="submitClarificationAnswer()">Добавить ответ и повторить анализ</button></div>`;
+}
+function fallbackClarifyingQuestions(text,category,needsReview){
+ const normalized=norm(text);
+ const equipment=/принтер|картридж|тонер|компьютер|ноутбук|монитор|клавиатур|мыш|проектор|ламп|светильник|батаре|радиатор|двер|замок|окн|раковин|туалет|кран|труб|розетк|кондиционер/;
+ const knownObject=/принтер|картридж|тонер|компьютер|ноутбук|монитор|клавиатур|мыш|проектор|wi-?fi|вайфай|интернет|роутер|сеть|парол|почт|доступ|программ|ламп|светильник|батаре|радиатор|двер|замок|окн|раковин|туалет|кран|труб|розетк|кондиционер/;
+ const hasLocation=/\b(?:кабинет|аудитор|корпус|этаж|общежит)\w*\s*(?:№|номер)?\s*[0-9a-zа-я/-]+/i.test(text);
+ const questions=[];
+ if(['IT','АХО'].includes(category)){
+  if(!knownObject.test(normalized))questions.push('Что именно не работает или требует обслуживания? Назовите устройство или объект.');
+  else if(equipment.test(normalized)&&!hasLocation)questions.push('Где находится проблема? Укажите корпус, кабинет или аудиторию.');
+ }
+ if(needsReview&&!questions.length&&!/уточнение заявителя:/i.test(text))questions.push('Уточните, что именно произошло и какой результат вы ожидаете.');
+ return questions;
+}
+window.submitClarificationAnswer=async function(){
+ const answer=$('clarificationAnswer')?.value.trim();
+ if(!answer){toast('Введите ответ на уточняющий вопрос');return}
+ const description=$('description').value.trim();
+ $('description').value=`${description}\n\nУточнение заявителя: ${answer}`;
+ $('category').value='Автоматически';
+ clarificationAnswered=true;
+ await window.analyzeRequest();
+};
 window.analyzeRequest=async function(){const d=$('description').value.trim();if(!d){toast('Сначала опишите проблему');return}
  const selected=$('category').value,prioritySelection=$('priority').value;let prediction=null,apiError=null,manualSelection=selected!=='Автоматически';
  if(!manualSelection){try{if(RouteDeskAPI.isConnected())toast('Анализирую обращение русскоязычной моделью…');prediction=await classifyViaApi(d)}catch(error){apiError=error;console.warn('Classifier API unavailable; using local model:',error)}}
  const localPrediction=prediction?null:classify(d),suggestedCategory=prediction?.category||localPrediction?.cat;
  const confidence=prediction?Math.round(prediction.confidence*100):localPrediction?.conf;
  const knownCategory=CATS.includes(suggestedCategory),needsReview=manualSelection?false:!!prediction?.needs_review||!knownCategory||confidence<MIN_RECOMMENDATION_CONFIDENCE;
+ const clarificationQuestions=prediction?.clarifying_questions||fallbackClarifyingQuestions(d,suggestedCategory,needsReview);
+ pendingClarificationQuestions=clarificationQuestions;clarificationAnswered=clarificationQuestions.length===0;
  const category=manualSelection?selected:suggestedCategory,manual=manualSelection||needsReview;
  const priorityNames={urgent:'Срочный',high:'Высокий',normal:'Средний',low:'Низкий'};
  const suggestedPriority=prediction?.suggested_priority?priorityNames[prediction.suggested_priority]:null;
  const priority=prioritySelection.startsWith('Определить')?(suggestedPriority||detectPrio(d)):prioritySelection;
- $('predCategory').textContent=manual&&!manualSelection?'Не определено':category;$('predDept').textContent=manual&&!manualSelection?'Нужен выбор вручную':prediction?.department||DEPT[category];
+ $('predCategory').textContent=category||'Не определено';$('predDept').textContent=prediction?.department||DEPT[category]||'Нужен выбор вручную';
  $('predConfidence').textContent=manualSelection?'выбрано вручную':`${confidence}%${needsReview?' (нужно уточнение)':''}`;$('predConfidence').previousElementSibling.textContent=prediction?'Оценка сходства':'Уверенность';$('predPriority').textContent=priority;
  const details=[];if(prediction?.object)details.push(`Объект: ${prediction.object}`);if(prediction?.location)details.push(`Место: ${prediction.location}`);
- const recommendation=prediction?.recommended_assignee;if(recommendation)details.push(`Рекомендуемый исполнитель: ${recommendation.executor} · оценка ${recommendation.score}/100 · активных заявок: ${recommendation.active_tickets}`);
+ const recommendation=prediction?.recommended_assignee;if(recommendation)details.push(`Рекомендуемый исполнитель: ${recommendation.executor} · ${recommendation.score==null?'сравнительный балл пока не рассчитан':`сравнительный балл ${recommendation.score}/100`} · активных заявок: ${recommendation.active_tickets} · закрыто за 30 дней: ${recommendation.completed_last_30_days}${recommendation.reason?`. ${recommendation.reason.replace(/[.。]+$/,'')}`:''}`);
  const modelLabel=prediction?.model_name||'локальная браузерная модель';
- let reason=manualSelection?'Категория выбрана пользователем.':needsReview?`Модель ${modelLabel} не уверена в категории. Выберите её вручную.`:`Предварительная рекомендация модели ${modelLabel}.`;if(prediction)reason+=' Оценка сходства с примерами не является калиброванной вероятностью.';
+ let reason=manualSelection?'Категория выбрана пользователем.':needsReview?`Модель ${modelLabel} предложила «${suggestedCategory||'неопределённую категорию'}», но просит подтвердить или изменить результат.`:`Предварительная рекомендация модели ${modelLabel}.`;if(prediction)reason+=' Оценка сходства с примерами не является калиброванной вероятностью.';
  if(apiError)reason+=` Серверная модель недоступна: ${apiError.message} Использована встроенная модель.`;
  if(details.length)reason+=` ${details.join(' · ')}.`;
- $('reasonText').textContent=reason;$('confirmCategory').value=manualSelection?selected:manual?'':category;
+ $('reasonText').textContent=reason;$('confirmCategory').value=manualSelection?selected:manual||clarificationQuestions.length?'':category;
+ renderClarificationQuestions(clarificationQuestions);
  const manualReason=manualSelection?'Категория выбрана пользователем.':'Уверенность модели недостаточна, категория подтверждена вручную.';
  last={text:d,cat:suggestedCategory||category,conf:manualSelection?null:confidence,pr:priority,manual,manualReason};
- $('analysisResult').style.display='block';toast(manual&&!manualSelection?'Нужно уточнение: выберите подразделение':prediction?'Классификация выполнена русскоязычной моделью':'Классификация выполнена локальной моделью')};
+ $('analysisResult').style.display='block';toast(clarificationQuestions.length?'RouteDesk запросил уточнение':manual&&!manualSelection?'Проверьте и подтвердите категорию':prediction?'Классификация выполнена русскоязычной моделью':'Классификация выполнена локальной моделью')};
 window.submitTicket=function(){const d=$('description').value.trim();if(!d){toast('Добавьте описание заявки');return}
  if(!last||last.text!==d){toast('Сначала нажмите «Проанализировать»');return}
+ if(pendingClarificationQuestions.length&&!clarificationAnswered&&!$('confirmCategory').value){toast('Ответьте на уточнение или вручную выберите категорию');return}
  const cat=$('confirmCategory').value;if(!cat){toast('Выберите подразделение вручную');return}
  const id=nextId++,x=tm(),h=[['done','Заявка создана','Иван Иванов · '+x]];
  h.push(['done','Классифицирована AI',last.manual?last.manualReason+' · '+x:'Категория '+last.cat+' · уверенность '+last.conf+'% · '+x]);
  if(last.cat&&cat!==last.cat)h.push(['done','Категория изменена вручную',last.cat+' → '+cat+' (подтверждено пользователем)']);
  h.push(['done','Назначена в '+cat,'Маршрутизация · '+x]);
- T.unshift({id,text:d,cat,conf:last.manual?null:last.conf,prio:last.pr,st:'Назначена',date:dt(),time:x,re:0,h});cur=id;last=null;saveDemoData();
+ T.unshift({id,text:d,cat,conf:last.manual?null:last.conf,prio:last.pr,st:'Назначена',date:dt(),time:x,re:0,h});cur=id;last=null;pendingClarificationQuestions=[];clarificationAnswered=true;saveDemoData();
  $('description').value='';$('category').selectedIndex=0;$('priority').selectedIndex=0;$('analysisResult').style.display='none';
  toast('Заявка №'+id+' создана. Роль «Исполнитель» увидит её во входящих');showScreen('requests')};
 // роли и компактное меню

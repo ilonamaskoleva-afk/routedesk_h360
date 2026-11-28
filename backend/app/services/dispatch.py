@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from backend.app.models.entities import Department, Ticket, TicketHistory, User
 
+MIN_RECENT_RESOLUTIONS_FOR_SCORE = 3
+
 
 def _as_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
@@ -35,11 +37,12 @@ def build_executor_scores(
             and _as_utc(ticket.resolved_at) >= cutoff
         ]
         durations = [
-            (ticket.resolved_at - ticket.created_at).total_seconds() / 3600
+            (_as_utc(ticket.resolved_at) - _as_utc(ticket.created_at)).total_seconds() / 3600
             for ticket in own_tickets
             if ticket.status == "resolved"
             and ticket.resolved_at is not None
             and ticket.created_at is not None
+            and _as_utc(ticket.resolved_at) >= cutoff
         ]
         raw.append({
             "executor_id": executor.id,
@@ -48,6 +51,8 @@ def build_executor_scores(
             "assigned_tickets": len(own_tickets),
             "active_tickets": len(active),
             "completed_last_30_days": len(recently_resolved),
+            "resolution_sample_size_30d": len(durations),
+            "comparison_count": max(0, len(executors) - 1),
             "average_resolution_hours": sum(durations) / len(durations) if durations else None,
         })
 
@@ -73,7 +78,8 @@ def build_executor_scores(
         )
         item["score"] = (
             round(0.5 * load_score + 0.3 * completion_score + 0.2 * resolution_score)
-            if item["assigned_tickets"] and len(raw) > 1
+            if len(raw) > 1
+            and item["resolution_sample_size_30d"] >= MIN_RECENT_RESOLUTIONS_FOR_SCORE
             else None
         )
         item["score_basis"] = {
@@ -85,7 +91,11 @@ def build_executor_scores(
     return sorted(
         raw,
         key=lambda item: (
-            -(item["score"] if item["score"] is not None else -1),
+            -(
+                item["score"]
+                if item["score"] is not None
+                else round(0.5 * item["score_basis"]["load"] + 25)
+            ),
             item["active_tickets"],
             item["executor"].casefold(),
         ),
@@ -107,11 +117,18 @@ def recommend_executor(db: Session, department_id: int | None) -> dict | None:
     tickets = db.query(Ticket).filter(Ticket.assignee_id.in_(executor_ids)).all()
     recommendation = build_executor_scores(executors, tickets)[0]
     if len(executors) == 1:
-        recommendation["reason"] = "В подразделении один исполнитель; сравнить нагрузку не с кем."
+        recommendation["reason"] = (
+            "В подразделении один исполнитель; сравнительный балл не рассчитывается."
+        )
+    elif recommendation["score"] is None:
+        recommendation["reason"] = (
+            "Недостаточно истории для оценки; рекомендация учитывает текущую нагрузку."
+        )
     elif recommendation["assigned_tickets"]:
         recommendation["reason"] = (
-            f"Активных заявок: {recommendation['active_tickets']}; "
-            f"решено за 30 дней: {recommendation['completed_last_30_days']}."
+            f"Сравнение с {recommendation['comparison_count']} исполнителями подразделения; "
+            f"активных заявок: {recommendation['active_tickets']}; "
+            f"закрыто за 30 дней: {recommendation['completed_last_30_days']}."
         )
     else:
         recommendation["reason"] = (

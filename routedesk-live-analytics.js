@@ -131,12 +131,20 @@
         }
         const queue = tickets.filter(ticket => ticket.status === 'new');
         panel.innerHTML = `<div class="card"><h3>Скоринг исполнителей</h3>
-            <p class="small muted">Эвристика по загрузке, закрытиям за 30 дней и времени решения. Это рейтинг для помощи, не вероятность успеха.</p>
-            ${executors.map(worker => `<div class="ticket"><div style="flex:1"><b>${escape(worker.executor)}</b>
-                <p>${escape(worker.department || 'Без подразделения')} · активных ${worker.active_tickets} · решено за 30 дней ${worker.completed_last_30_days}</p>
-                <p>Среднее время решения: ${formatHours(worker.average_resolution_hours)}</p></div>
-                <span class="pill">${worker.score == null ? 'Недостаточно истории' : `${worker.score}/100`}</span></div>`
-            ).join('') || '<p class="muted small">Исполнители не настроены.</p>'}
+            <p class="small muted">Сравнение только внутри одного подразделения: 50% текущая нагрузка, 30% закрытия за 30 дней, 20% средний срок закрытых за 30 дней. Балл показывается при наличии минимум 3 закрытых заявок за период; иначе рекомендация опирается на текущую нагрузку. Это эвристика, не вероятность и не оценка компетенций.</p>
+            ${executors.map(worker => {
+                const basis = worker.score_basis || {};
+                const evidence = `Назначено всего: ${worker.assigned_tickets} · закрыто за 30 дней: ${worker.completed_last_30_days} · в расчёте срока: ${worker.resolution_sample_size_30d}`;
+                const comparison = worker.score == null
+                    ? 'Сравнительный балл не рассчитан; рекомендация опирается на текущую нагрузку.'
+                    : `Сравнение с ${worker.comparison_count} другими исполнителями подразделения.`;
+                return `<div class="ticket"><div style="flex:1"><b>${escape(worker.executor)}</b>
+                    <p>${escape(worker.department || 'Без подразделения')} · активных заявок: ${worker.active_tickets}</p>
+                    <p>Среднее время решения за 30 дней: ${formatHours(worker.average_resolution_hours)}</p>
+                    <p class="small muted">${evidence}</p>
+                    <p class="small muted">Факторы: нагрузка ${basis.load ?? '—'}/100 · закрытия ${basis.completed ?? '—'}/100 · срок ${basis.resolution_time ?? '—'}/100. ${comparison}</p></div>
+                    <span class="pill">${worker.score == null ? 'Нет балла' : `${worker.score}/100`}</span></div>`;
+            }).join('') || '<p class="muted small">Исполнители не настроены.</p>'}
             </div><div class="card"><h3>Подтверждение назначения</h3>
             <p class="small muted">Новая заявка остаётся в очереди, пока руководитель не подтвердит назначение.</p>
             ${queue.map(ticket => {
@@ -144,7 +152,7 @@
                 return `<div class="ticket"><div style="flex:1"><b>№${Number(ticket.id)} · ${escape(ticket.category)}</b>
                     <p>${escape(ticket.description)}</p>
                     <p>${recommendation
-                        ? `Рекомендация: ${escape(recommendation.executor)} · ${recommendation.score == null ? 'нет истории' : `${recommendation.score}/100`} · активных ${recommendation.active_tickets}`
+                        ? `Рекомендация: ${escape(recommendation.executor)} · ${recommendation.score == null ? 'без сравнительного балла' : `${recommendation.score}/100`} · активных ${recommendation.active_tickets} · закрыто за 30 дней ${recommendation.completed_last_30_days}`
                         : 'В этом подразделении нет доступных исполнителей.'}</p></div>
                     ${recommendation ? `<button class="primary" onclick="confirmRecommendedAssignment(${Number(ticket.id)},${Number(recommendation.executor_id)})">Подтвердить</button>` : ''}
                     </div>`;
