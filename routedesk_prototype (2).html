@@ -15,7 +15,92 @@ main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-b
 </style>
 <style>
 .org-heading h2{font-size:20px;margin:12px 0 6px}.org-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.org-summary>div{background:#f8f8ff;border:1px solid var(--line);border-radius:14px;padding:12px}.org-summary strong{display:block;font-size:20px;margin-bottom:3px}.org-toolbar{display:grid;grid-template-columns:minmax(200px,1fr) 220px;gap:12px;margin:14px 0}.org-toolbar input,.org-toolbar select{border:1px solid #dfe1f8;border-radius:12px;padding:11px 13px;background:#fbfbff;color:var(--ink)}.org-tree,.org-tree ul{list-style:none;margin:0;padding-left:22px}.org-tree{padding:0}.org-tree ul{border-left:1px solid #dedafa;margin-left:19px;padding-left:22px}.org-tree li{position:relative;padding:8px 0}.org-tree ul>li:before{content:"";position:absolute;left:-22px;top:31px;width:22px;border-top:1px solid #dedafa}.org-node{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 4px 14px rgba(76,77,151,.04)}.org-node-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:12px;background:#f0efff;color:var(--purple);font-size:18px}.org-node-main{min-width:0;flex:1}.org-node-main strong{font-size:13px}.org-node-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}.org-node .ghost{padding:7px 9px;font-size:11px;white-space:nowrap}.org-type{font-size:10px;font-weight:700;color:#5942d4;background:#eeeaff;border-radius:999px;padding:4px 8px}.org-empty{padding:24px;text-align:center;color:var(--muted)}.org-dialog{width:min(520px,calc(100vw - 28px));border:0;border-radius:20px;padding:22px;color:var(--ink);box-shadow:var(--shadow)}.org-dialog::backdrop{background:#171b4570;backdrop-filter:blur(3px)}.org-dialog h3{margin:0 0 5px}.org-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}.quick-action-button{display:flex;align-items:center;gap:8px;border:1px solid #dfddfb;border-radius:12px;background:#fff;color:var(--ink);padding:9px 12px;font-size:12px;font-weight:650}.quick-action-button:hover,.quick-action-button[aria-pressed=true]{border-color:var(--purple);background:#f3f1ff;color:var(--purple)}.quick-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.quick-field-grid .field{margin-bottom:4px}.quick-action-notice{margin:0 0 12px}.request-privacy{margin:-7px 0 14px}.route-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}.route-summary strong{color:var(--purple)}.route-choices{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.route-choices button{border:1px solid #dfddfb;border-radius:999px;background:#fff;color:var(--ink);padding:9px 13px}.route-choices button:hover,.route-choices button[aria-pressed=true]{border-color:var(--purple);background:#f3f1ff;color:var(--purple)}.urgent-toggle{display:flex;align-items:center;gap:9px;margin:12px 0;color:var(--ink);font-weight:650}.urgent-toggle input{width:19px;height:19px;accent-color:var(--red)}.quick-field-grid[hidden],.route-choices[hidden],.field[hidden]{display:none}.create-status{margin:12px 0;color:var(--muted);font-size:13px}.additional-request-fields{margin-top:12px}.additional-request-fields summary{cursor:pointer;color:var(--muted);font-size:13px}.service-checklist{margin:8px 0 0 20px;color:var(--muted);font-size:12px}.quick-more{flex-basis:100%}.quick-more summary{cursor:pointer;color:var(--purple);font-size:12px}.quick-more .quick-action-button{margin-top:8px}
+@media(max-width:560px){.quick-field-grid{grid-template-columns:1fr}.route-summary{align-items:flex-start}.route-summary .ghost{margin-left:auto}.quick-action-button{min-height:44px}}
 @media(max-width:560px){.org-summary{gap:7px}.org-summary>div{padding:9px}.org-summary strong{font-size:17px}.org-toolbar{grid-template-columns:1fr}.org-node{gap:8px;padding:10px}.org-node .ghost{font-size:0}.org-node .ghost::first-letter{font-size:14px}.org-tree ul{margin-left:11px;padding-left:14px}.org-tree ul>li:before{left:-14px;width:14px}}
+.quick-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:14px 0 16px}
+.quick-action-button{min-height:62px;justify-content:flex-start;gap:12px;padding:11px 13px;border:1px solid #e3e1f4;border-radius:15px;background:linear-gradient(145deg,#fff,#fbfaff);box-shadow:0 3px 10px rgba(58,48,135,.04);font-size:13px;font-weight:650;text-align:left;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+.quick-action-button:hover{transform:translateY(-2px);border-color:#b9aff7;background:#fff;box-shadow:0 8px 18px rgba(86,56,220,.1)}
+.quick-action-button[aria-pressed=true]{border-color:var(--purple);background:linear-gradient(135deg,#f5f2ff,#fff);color:var(--purple);box-shadow:0 0 0 2px #5638dc18,0 7px 16px rgba(86,56,220,.09)}
+.quick-action-button:focus-visible,.quick-more summary:focus-visible{outline:3px solid #8e7aff70;outline-offset:2px}
+.quick-action-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:#f0edff;color:var(--purple)}
+.quick-action-button[aria-pressed=true] .quick-action-icon{background:var(--purple);color:#fff}
+.quick-action-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.quick-action-title{line-height:1.35}
+.quick-more{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.quick-more summary{grid-column:1/-1;list-style:none;justify-self:start;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #e3e1f4;border-radius:12px;background:#fff;color:var(--purple);font-size:12px;font-weight:650;cursor:pointer}
+.quick-more summary::-webkit-details-marker{display:none}
+.quick-more summary::after{content:"＋";font-size:15px;line-height:1}
+.quick-more[open] summary::after{content:"−"}
+.quick-more .quick-action-button{margin-top:0}
+.manager-assistant{margin-top:16px}
+.manager-assistant-header{align-items:flex-start;margin-bottom:12px}
+.manager-assistant-header h3{margin:0 0 5px}
+.manager-assistant-header p{margin:0;max-width:720px}
+.manager-assistant-questions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;margin:14px 0}
+.manager-assistant-questions button{min-height:44px;border:1px solid #e3e1f4;border-radius:12px;background:#fff;color:var(--ink);padding:10px 12px;text-align:left;font-size:12px;font-weight:650;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.manager-assistant-questions button:hover,.manager-assistant-questions button:focus-visible{border-color:#b9aff7;background:#f7f5ff;transform:translateY(-1px)}
+.manager-assistant-answer{min-height:76px;padding:14px 16px;border:1px solid #e5e2fb;border-radius:14px;background:linear-gradient(135deg,#f8f6ff,#f4f8ff);white-space:pre-line;line-height:1.55;font-size:13px}
+.manager-assistant-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.manager-assistant-visualization{display:grid;gap:12px;margin-top:12px}
+.assistant-viz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.assistant-viz-metric{padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.assistant-viz-metric strong{display:block;font-size:22px;margin-top:5px}
+.assistant-viz-list{display:grid;gap:10px}
+.assistant-viz-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,2fr) auto;align-items:center;gap:10px;font-size:12px}
+.assistant-viz-track{height:8px;overflow:hidden;border-radius:99px;background:#eeedf6}
+.assistant-viz-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7865ee,#4e9cf4)}
+.assistant-viz-ticket{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.manager-assistant-chat{margin:16px 0}
+.manager-question-shortcut{margin-bottom:16px}
+.manager-question-shortcut h3{margin:0 0 5px}
+.manager-question-shortcut .manager-assistant-chat-form{margin-top:12px}
+.manager-assistant-chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.manager-assistant-chat-form label{grid-column:1/-1;font-size:13px;font-weight:650}
+.manager-assistant-chat-form input{width:100%;min-height:46px;border:1px solid #dfe1f8;border-radius:13px;padding:12px 14px;background:#fbfbff;color:var(--ink)}
+.manager-assistant-chat-form input:focus{outline:none;border-color:#8978f1;box-shadow:0 0 0 3px #8c7bf122}
+.manager-assistant-chat-log{display:grid;gap:8px;max-height:240px;overflow:auto;margin-top:12px}
+.manager-chat-message{max-width:min(90%,720px);padding:10px 13px;border-radius:14px;background:#f4f3fc;font-size:12px;line-height:1.5;white-space:pre-line}
+.manager-chat-message.user{justify-self:end;background:#ece8ff;color:#35239c}
+.manager-chat-message.assistant{justify-self:start;border:1px solid #e8e6f4;background:#fff}
+.manager-chat-message strong{display:block;margin-bottom:3px;font-size:11px}
+.report-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+@media print{
+ body{background:#fff!important}
+ .app{display:block!important;max-width:none!important;margin:0!important;padding:0!important}
+ .sidebar,.topbar,.mobile-nav,.toast,.report-actions{display:none!important}
+ main{width:100%!important}
+ .screen{display:none!important;animation:none!important}
+ #reports.screen{display:block!important}
+ #reports .card{border:0!important;box-shadow:none!important;padding:0!important}
+ #reports .result,#reports .ticket{break-inside:avoid}
+}
+.executor-team-grid{display:grid;gap:11px;margin-top:12px}
+.executor-team-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(90px,1.5fr) auto;align-items:center;gap:10px;font-size:12px}
+.executor-handoff-card{border-color:#ddd8ff;background:linear-gradient(145deg,#fff 45%,#f8f7ff)}
+.executor-handoff-steps{counter-reset:handoff;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.executor-handoff-step{counter-increment:handoff;position:relative;min-height:104px;padding:13px 10px 12px 42px;border:1px solid #e8e7f2;border-radius:14px;background:#fff;color:var(--muted);font-size:11px;line-height:1.45;transition:background .2s,border-color .2s,box-shadow .2s}
+.executor-handoff-step::before{content:counter(handoff);position:absolute;left:11px;top:12px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#efedfb;color:#6b5bca;font-weight:800;font-size:11px}
+.executor-handoff-step.active{border-color:#a99df5;background:#f7f5ff;color:var(--ink);box-shadow:0 6px 16px #7865ee18}
+.executor-handoff-step.active::before{background:#6954e8;color:#fff}
+.executor-handoff-step.done{border-color:#b8ead4;background:#f0fbf6;color:#147a50}
+.executor-handoff-step.done::before{content:"✓";background:#20a875;color:#fff}
+.executor-handoff-step b{display:block;margin-bottom:5px;font-size:12px;color:var(--ink)}
+.executor-handoff-route{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;margin:16px 0}
+.executor-handoff-person{padding:12px;border:1px solid #e8e7f2;border-radius:13px;background:#fff}
+.executor-handoff-person b{display:block;font-size:12px}
+.executor-handoff-person span{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.executor-handoff-arrow{color:#8e83d5;font-size:18px;font-weight:800}
+.executor-handoff-status{display:flex;align-items:center;gap:10px;min-height:46px;padding:12px 14px;border:1px solid #e5e3f5;border-radius:13px;background:#f7f8fc;font-size:12px;line-height:1.5}
+.executor-handoff-status::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:#8c7bf1}
+[data-stage="rerouted"] .executor-handoff-status{border-color:#c8eedc;background:#f1fbf6;color:#147a50}
+[data-stage="rerouted"] .executor-handoff-status::before{background:#18a874}
+.executor-handoff-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
+.executor-handoff-controls .primary{min-height:44px;padding:11px 18px;box-shadow:0 7px 16px #5940df25}
+.executor-handoff-controls .primary:disabled{opacity:.7;cursor:wait}
+@media(max-width:850px){.executor-handoff-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.manager-assistant-header{align-items:flex-start}.manager-assistant-header>.pill{white-space:nowrap}.manager-assistant-questions{grid-template-columns:1fr}.executor-handoff-steps{grid-template-columns:1fr}.executor-handoff-route{grid-template-columns:1fr;gap:6px}.executor-handoff-arrow{transform:rotate(90deg);justify-self:center}.executor-handoff-controls{align-items:stretch}.executor-handoff-controls .primary{width:100%}}
+@media(max-width:560px){.manager-assistant-header{align-items:flex-start}.manager-assistant-header>.pill{white-space:nowrap}.manager-assistant-questions{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -28,6 +113,7 @@ main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-b
     <button data-screen="requests"><span class="ico">▤</span>Мои заявки</button>
     <button data-screen="history"><span class="ico">◷</span>История обработки</button>
     <button data-screen="manager"><span class="ico">▥</span>Управленческая панель</button>
+    <button data-screen="managerAssistantScreen"><span class="ico">✦</span>ИИ-помощник руководителя</button>
     <button data-screen="departments"><span class="ico">▦</span>Подразделения</button>
     <button data-screen="orgStructure"><span class="ico">🏛</span>Структура организации</button>
     <button data-screen="workload"><span class="ico">⌁</span>Нагрузка и узкие места</button>
@@ -42,12 +128,12 @@ main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-b
     <button data-screen="profile"><span class="ico">◉</span>Профиль и настройки</button>
     <button data-screen="reports"><span class="ico">▤</span>Отчёты</button>
   </nav>
-  <div class="user"><div class="avatar">ИИ</div><div>Иван Иванов<small>Сотрудник · Демо-режим</small></div></div>
+  <div class="user"><div class="avatar">ИИ</div><div>Иван Иванов<small>Заявитель · Демо-режим</small></div></div>
 </aside>
 <main>
   <header class="topbar"><div><h1 id="pageTitle">Главная</h1><p id="pageSubtitle">Ваши заявки и актуальная информация</p><p class="small muted" id="demoStorageStatus">Демо-данные · сохраняются в этом браузере</p></div><div class="top-actions"><button class="ghost" onclick="resetDemoData()">↺ Сбросить демо</button><button class="primary" onclick="showScreen('create')">＋ Создать заявку</button></div></header>
 
-  <details class="card" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:650">Подключение к серверу заявок</summary><div class="grid two" style="margin-top:14px"><div><p class="small muted">Войдите, чтобы сохранять заявки в backend и видеть данные своей роли.</p><div class="field"><label for="apiEmail">Рабочая почта</label><input id="apiEmail" type="email" value="employee@example.com" autocomplete="username"></div><div class="field"><label for="apiPassword">Пароль</label><input id="apiPassword" type="password" autocomplete="current-password"></div><button class="primary" onclick="connectBackend()">Войти в систему</button> <button class="ghost" onclick="disconnectBackend()">Выйти</button></div><div id="apiConnectionStatus" class="result small muted">API не подключён. Классификация использует встроенную модель, если backend недоступен.</div></div></details>
+  <details class="card" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:650">Подключение к серверу заявок</summary><div class="grid two" style="margin-top:14px"><div><p class="small muted">Войдите, чтобы сохранять заявки в backend и видеть данные своего кабинета.</p><div class="field"><label for="apiEmail">Почта или логин</label><input id="apiEmail" type="email" value="employee@example.com" autocomplete="username"></div><div class="field"><label for="apiPassword">Пароль</label><input id="apiPassword" type="password" autocomplete="current-password"></div><button class="primary" onclick="connectBackend()">Войти в систему</button> <button class="ghost" onclick="disconnectBackend()">Выйти</button></div><div id="apiConnectionStatus" class="result small muted">Серверная модель ai-forever/sbert_large_nlu_ru используется после входа. Без подключения — локальная fallback-модель и демо-сохранение.</div></div></details>
   <section class="screen active" id="dashboard">
     <div class="grid kpis">
       <div class="card kpi"><div class="symbol">▤</div><strong id="totalKpi">248</strong><span class="muted small">Всего заявок</span></div>
@@ -63,13 +149,70 @@ main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-b
   </section>
 
   <section class="screen" id="create">
-    <div class="grid two"><div class="card"><h3 class="section-title">Создание заявки</h3><div class="field"><label>Опишите вашу проблему</label><textarea id="description" placeholder="Например: в кабинете 305 не работает проектор..."></textarea><span class="field-hint">Опишите проблему подробно — это поможет точнее определить подразделение.</span></div><div class="inline-fields"><div class="field"><label>Категория</label><select id="category"><option value="Автоматически">Определить автоматически</option><option>IT</option><option>АХО</option><option>Кадры</option><option>Бухгалтерия</option><option>Учебный отдел</option></select></div><div class="field"><label>Приоритет</label><select id="priority"><option>Определить автоматически</option><option>Средний</option><option>Низкий</option><option>Высокий</option></select></div></div><div class="field"><label>Прикрепить файл (необязательно)</label><label class="upload">＋ Выбрать файл<input type="file" id="attachment" /></label><span class="field-hint" id="fileName">Файл не выбран</span></div><button class="primary" style="width:100%" onclick="analyzeRequest()">✧ Проанализировать с помощью AI</button></div>
-    <div class="card"><h3>Как работает RouteDesk</h3><div class="timeline"><div class="step done"><strong>1. Описание проблемы</strong><p>Вы рассказываете, что произошло.</p></div><div class="step"><strong>2. AI-классификация</strong><p>Модель определяет категорию и рекомендуемый отдел.</p></div><div class="step"><strong>3. Подтверждение</strong><p>Вы проверяете рекомендацию перед отправкой.</p></div><div class="step"><strong>4. Маршрутизация</strong><p>Заявка поступает ответственному подразделению.</p></div></div><div id="analysisResult" class="result" style="display:none;margin-top:12px"><div class="result-head"><div class="check">✓</div><div><b>Результат AI-классификации</b><div class="small muted">Предварительная рекомендация</div></div></div><div class="result-grid"><div><small>Категория</small><b id="predCategory">IT</b></div><div><small>Подразделение</small><b id="predDept">Техническая поддержка</b></div><div><small>Уверенность</small><b id="predConfidence">92%</b></div><div><small>Приоритет</small><b id="predPriority">Средний</b></div></div><p class="small muted" id="reasonText">Ключевые слова: оборудование, аудитория, проектор.</p><div class="field" style="margin:14px 0 0"><label>Подтвердите категорию</label><select id="confirmCategory"><option value="">Выберите подразделение…</option><option>IT</option><option>АХО</option><option>Кадры</option><option>Бухгалтерия</option><option>Учебный отдел</option></select></div><button class="primary" style="width:100%;margin-top:8px" onclick="submitTicket()">Подтвердить и отправить заявку</button></div></div></div>
+    <div class="grid two">
+      <div class="card">
+        <h3 class="section-title">Что вам нужно?</h3>
+        <div class="result" id="quickActionsPanel">
+          <div class="row"><b>Быстрые шаблоны</b><span class="small muted" id="quickActionsStatus">Войдите в систему, чтобы загрузить шаблоны</span></div>
+          <div class="quick-actions" id="quickActionButtons"></div>
+        </div>
+        <div class="field">
+          <label for="description">Опишите запрос своими словами</label>
+          <textarea id="description" placeholder="Например: нужна справка с места работы или не работает проектор"></textarea>
+        </div>
+        <p class="field-hint request-privacy">Не вводите паспортные и другие чувствительные персональные данные.</p>
+        <div id="quickActionFields" class="quick-field-grid" hidden></div>
+        <div class="route-summary result">
+          <div><small class="muted">Куда направим</small><br><strong id="routeDestination">Выберите шаблон или опишите запрос</strong></div>
+          <button type="button" class="ghost" id="editRoute">Изменить</button>
+        </div>
+        <div id="routeChoices" class="route-choices" hidden></div>
+        <div class="field" id="manualRouteField" hidden>
+          <label for="category">Подразделение</label>
+          <select id="category"><option value="Автоматически">Определить автоматически</option><option>IT</option><option>АХО</option><option>Кадры</option><option>Бухгалтерия</option><option>Учебный отдел</option></select>
+        </div>
+        <label class="urgent-toggle"><input type="checkbox" id="urgentRequest"> Срочно — требуется немедленное внимание</label>
+        <select id="priority" hidden><option>Определить автоматически</option><option>Средний</option><option>Низкий</option><option>Высокий</option><option>Срочный</option></select>
+        <details class="additional-request-fields">
+          <summary>Дополнительно</summary>
+          <div class="field"><label for="colleagueName">Подать за коллегу</label><input id="colleagueName" placeholder="ФИО коллеги (необязательно)"></div>
+          <div class="field"><label>Прикрепить файл (необязательно)</label><label class="upload">＋ Выбрать файл<input type="file" id="attachment" /></label><span class="field-hint" id="fileName">Файл не выбран</span></div>
+          <button type="button" class="ghost" id="repeatPrevious" hidden>Повторить прошлую заявку</button>
+        </details>
+        <button id="analyzeRequestButton" class="primary" style="display:none" type="button" onclick="analyzeRequest()">Анализировать</button>
+        <button id="submitRequestButton" class="primary" style="width:100%;margin-top:12px" type="button" onclick="submitTicket()">Отправить</button>
+        <div id="createStatus" class="create-status" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h3>Маршрут и подготовка</h3>
+        <div class="timeline">
+          <div class="step done"><strong>1. Опишите запрос</strong><p>Коротко расскажите, что нужно сделать.</p></div>
+          <div class="step"><strong>2. RouteDesk подберёт услугу</strong><p>Анализ начнётся автоматически после паузы в наборе.</p></div>
+          <div class="step"><strong>3. Проверьте и отправьте</strong><p>При низкой уверенности маршрут можно изменить, но выбирать его вручную необязательно.</p></div>
+        </div>
+        <div id="analysisResult" class="result" style="display:none;margin-top:12px">
+          <div class="result-head"><div class="check">✓</div><div><b id="resultTitle">Предварительный маршрут</b><div class="small muted">Проверьте перед отправкой</div></div></div>
+          <div class="result-grid">
+            <div><small>Категория услуги</small><b id="predCategory">—</b></div>
+            <div><small>Подразделение назначения</small><b id="predDept">—</b></div>
+            <div><small id="confidenceTitle">Оценка сходства</small><b id="predConfidence">—</b></div>
+            <div><small>Приоритет</small><b id="predPriority">Средний</b></div>
+          </div>
+          <p class="small muted" id="reasonText"></p>
+          <div class="field" id="confirmCategoryField" hidden>
+            <label for="confirmCategory">Подразделение</label>
+            <select id="confirmCategory"><option value="">Выберите подразделение…</option><option>IT</option><option>АХО</option><option>Кадры</option><option>Бухгалтерия</option><option>Учебный отдел</option></select>
+          </div>
+          <p class="small"><b>Кто отвечает:</b> <span id="serviceOwner">Определяется по подразделению</span></p>
+          <div id="serviceChecklistWrap" hidden><b class="small">Что подготовить</b><ul id="serviceChecklist" class="service-checklist"></ul></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="screen" id="requests"><div class="card"><div class="row"><h3>Мои заявки</h3><button class="primary" onclick="showScreen('create')">＋ Создать</button></div><div class="tabs"><button class="active" onclick="filterRequests('Все',this)">Все</button><button onclick="filterRequests('В работе',this)">В работе</button><button onclick="filterRequests('Решена',this)">Решённые</button><button onclick="filterRequests('Назначена',this)">Назначенные</button></div><div class="table-wrap"><table class="table"><thead><tr><th>№</th><th>Описание</th><th>Категория</th><th>Статус</th><th>Приоритет</th><th>Дата</th></tr></thead><tbody id="requestsTable"><tr onclick="showScreen('history')"><td>#2487</td><td>Не работает проектор в аудитории 305</td><td>IT</td><td><span class="pill">В работе</span></td><td><span class="pill red">Высокий</span></td><td>29.10.2026</td></tr><tr><td>#2486</td><td>Протекает батарея в кабинете 214</td><td>АХО</td><td><span class="pill orange">Назначена</span></td><td>Средний</td><td>29.10.2026</td></tr><tr><td>#2485</td><td>Оформление отпуска</td><td>Кадры</td><td><span class="pill green">Решена</span></td><td>Низкий</td><td>27.10.2026</td></tr></tbody></table></div></div></section>
 
-  <section class="screen" id="history"><div class="grid two"><div class="card"><div class="row"><h3>Заявка №2487</h3><span class="pill">В работе</span></div><h2 style="font-size:20px">Не работает проектор в аудитории 305</h2><p class="muted small">Создана 29.10.2026 в 14:32 · Приоритет: высокий</p><div class="result" style="margin:18px 0"><div class="row"><b>Маршрут заявки</b><span class="pill">1 перенаправление</span></div><p class="small muted">Текущий отдел: Отдел технической поддержки</p></div><h3>История обработки</h3><div class="timeline"><div class="step done"><strong>Заявка создана</strong><p>Иван Иванов · 29.10.2026, 14:32</p></div><div class="step done"><strong>Классифицирована AI</strong><p>Категория IT · уверенность 92% · 14:33</p></div><div class="step done"><strong>Назначена в АХО</strong><p>Первоначальная маршрутизация · 14:35</p></div><div class="step done"><strong>Перенаправлена в IT</strong><p>Причина: оборудование относится к технической поддержке · 14:48</p></div><div class="step"><strong>Принята в работу</strong><p>Исполнитель: Петров С.А. · 15:02</p></div><div class="step"><strong>Решена</strong><p>Ожидает завершения</p></div></div></div><div class="card"><h3>Сводка обработки</h3><div class="grid three"><div><span class="muted small">Перенаправлений</span><h2>1</h2></div><div><span class="muted small">Отделов</span><h2>2</h2></div><div><span class="muted small">Время в пути</span><h2>16 мин</h2></div></div><h3 style="margin-top:25px">Участники</h3><div class="ticket"><div class="avatar">ИИ</div><div><b>Иван Иванов</b><p>Автор заявки</p></div></div><div class="ticket"><div class="avatar" style="background:#55a5ed">АХ</div><div><b>Административно-хозяйственный отдел</b><p>Первоначальное назначение</p></div></div><div class="ticket"><div class="avatar" style="background:#18b981">IT</div><div><b>Петров С.А.</b><p>Текущий исполнитель</p></div></div></div></div></section>
+  <section class="screen" id="history"><div class="grid two"><div class="card"><div class="row"><h3>Заявка №2487</h3><span class="pill">В работе</span></div><h2 style="font-size:20px">Не работает проектор в аудитории 305</h2><p class="muted small">Создана 29.10.2026 в 14:32 · Приоритет: высокий</p><div class="result" style="margin:18px 0"><div class="row"><b>Маршрут заявки</b><span class="pill">1 перенаправление</span></div><p class="small muted">Текущий отдел: Отдел технической поддержки</p></div><h3>История обработки</h3><div class="timeline"><div class="step done"><strong>Заявка создана</strong><p>Иван Иванов · 29.10.2026, 14:32</p></div><div class="step done"><strong>Классифицирована AI</strong><p>Категория IT · уверенность 92% · 14:33</p></div><div class="step done"><strong>Назначена в АХО</strong><p>Первоначальная маршрутизация · 14:35</p></div><div class="step done"><strong>Перенаправлена в IT</strong><p>Причина: оборудование относится к технической поддержке · 14:48</p></div><div class="step"><strong>Принята в работу</strong><p>Исполнитель: Демо Алексей Ветров · 15:02</p></div><div class="step"><strong>Решена</strong><p>Ожидает завершения</p></div></div></div><div class="card"><h3>Сводка обработки</h3><div class="grid three"><div><span class="muted small">Перенаправлений</span><h2>1</h2></div><div><span class="muted small">Отделов</span><h2>2</h2></div><div><span class="muted small">Время в пути</span><h2>16 мин</h2></div></div><h3 style="margin-top:25px">Участники</h3><div class="ticket"><div class="avatar">ИИ</div><div><b>Иван Иванов</b><p>Автор заявки</p></div></div><div class="ticket"><div class="avatar" style="background:#55a5ed">АХ</div><div><b>Административно-хозяйственный отдел</b><p>Первоначальное назначение</p></div></div><div class="ticket"><div class="avatar" style="background:#18b981">IT</div><div><b>Демо Алексей Ветров</b><p>Текущий исполнитель</p></div></div></div></div></section>
 
   <section class="screen" id="manager"><div class="tabs"><button class="active">Общий обзор</button><button onclick="showScreen('departments')">Подразделения</button><button onclick="showScreen('workload')">Нагрузка</button><button onclick="showScreen('ai')">AI</button></div><div class="grid kpis"><div class="card kpi"><div class="symbol">▤</div><strong>248</strong><span class="muted small">Всего заявок</span></div><div class="card kpi"><div class="symbol">◷</div><strong>2.4 ч</strong><span class="muted small">Среднее время решения</span></div><div class="card kpi"><div class="symbol">✓</div><strong>92%</strong><span class="muted small">Верно направлены с первого раза</span></div><div class="card kpi"><div class="symbol">⇄</div><strong>8%</strong><span class="muted small">Перенаправлены</span></div></div><div class="grid two"><div class="card"><h3>Динамика заявок</h3><svg class="chart" viewBox="0 0 600 210" preserveAspectRatio="none"><g stroke="#ecebfa"><path d="M30 25H580M30 80H580M30 135H580M30 190H580"/></g><polyline points="30,155 110,125 190,135 270,85 350,100 430,65 510,72 580,28" fill="none" stroke="#654be6" stroke-width="4" stroke-linecap="round"/><polyline points="30,175 110,160 190,165 270,135 350,145 430,120 510,130 580,95" fill="none" stroke="#4389f5" stroke-width="3"/></svg><div class="small muted">Создано · Решено</div></div><div class="card"><h3>Соблюдение SLA</h3><div style="font-size:42px;font-weight:800;margin:12px 0;color:var(--green)">92%</div><div class="barline" style="height:12px"><i style="width:92%"></i></div><p class="small muted">228 из 248 заявок обработаны в рамках SLA</p><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><div class="row"><span class="muted small">Просрочено</span><b class="negative">20 заявок</b></div></div></div></section>
 
@@ -98,7 +241,7 @@ main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-b
 
   <section class="screen" id="ai"><div class="grid kpis"><div class="card kpi"><div class="symbol">✧</div><strong>92%</strong><span class="muted small">Accuracy</span></div><div class="card kpi"><div class="symbol">◎</div><strong>90%</strong><span class="muted small">Precision</span></div><div class="card kpi"><div class="symbol">✓</div><strong>91%</strong><span class="muted small">Recall</span></div><div class="card kpi"><div class="symbol">F</div><strong>91%</strong><span class="muted small">F1-score</span></div></div><div class="grid two"><div class="card"><h3>Сравнение моделей</h3><div class="metric-line"><b>Правила</b><div class="barline"><i style="width:72%"></i></div><em>72%</em></div><div class="metric-line"><b>ruBERT</b><div class="barline"><i style="width:82%"></i></div><em>82%</em></div><div class="metric-line"><b>LLM</b><div class="barline"><i style="width:87%"></i></div><em>87%</em></div><p class="small muted">Демо-значения. В рабочей системе метрики рассчитываются на размеченной тестовой выборке.</p></div><div class="card"><h3>Уверенность классификации</h3><div class="metric-line"><b>Высокая</b><div class="barline"><i style="width:68%"></i></div><em>68%</em></div><div class="metric-line"><b>Средняя</b><div class="barline"><i style="width:26%"></i></div><em>26%</em></div><div class="metric-line"><b>Низкая</b><div class="barline"><i style="width:6%;background:var(--orange)"></i></div><em>6%</em></div><div class="result" style="margin-top:18px"><b>Правило обработки</b><p class="small muted">При низкой уверенности система запрашивает уточнение или предлагает выбрать категорию вручную.</p></div></div></div><div class="card" style="margin-top:16px"><h3>Матрица ошибок — демонстрационный вид</h3><div class="table-wrap"><table class="table"><thead><tr><th></th><th>Предсказано IT</th><th>Предсказано АХО</th><th>Предсказано Кадры</th><th>Предсказано Бухгалтерия</th></tr></thead><tbody><tr><td>Факт IT</td><td class="positive">42</td><td>3</td><td>1</td><td>0</td></tr><tr><td>Факт АХО</td><td>4</td><td class="positive">36</td><td>1</td><td>2</td></tr><tr><td>Факт Кадры</td><td>0</td><td>1</td><td class="positive">28</td><td>2</td></tr><tr><td>Факт Бухгалтерия</td><td>1</td><td>2</td><td>1</td><td class="positive">24</td></tr></tbody></table></div></div></section>
 
-  <section class="screen" id="classification"><div class="grid two"><div class="card"><div class="result-head"><div class="check">✓</div><div><h3 style="margin:0">Результат AI-классификации</h3><span class="muted small">Заявка №2488 · предварительная рекомендация</span></div></div><div class="result-grid"><div><small>Категория</small><b id="classCategory">IT</b></div><div><small>Подразделение</small><b id="classDepartment">Отдел технической поддержки</b></div><div><small>Уверенность</small><b id="classConfidence">92%</b></div><div><small>Приоритет</small><b>Высокий</b></div></div><div class="result" style="margin-top:15px"><b>Почему система выбрала эту категорию?</b><p class="small muted">В описании обнаружены ключевые признаки: «проектор», «оборудование», «аудитория». Они чаще встречаются в заявках категории IT.</p></div><div class="field" style="margin-top:16px"><label>Подтвердить или изменить категорию</label><select id="classSelect"><option>IT</option><option>АХО</option><option>Кадры</option><option>Бухгалтерия</option><option>Учебный отдел</option></select></div><div class="row"><button class="ghost" onclick="toast('Категория оставлена без изменений')">Оставить рекомендацию</button><button class="primary" onclick="confirmClassification()">Подтвердить</button></div></div><div class="card"><h3>Если уверенность низкая</h3><p class="muted small">При результате ниже установленного порога RouteDesk не должен автоматически отправлять заявку. Система предлагает уточнить детали или выбрать категорию вручную.</p><div class="result"><span class="pill orange">Уверенность 58%</span><h3 style="margin-top:12px">Нужно уточнение</h3><p class="small muted">Что именно не работает?</p><div class="field"><select><option>Компьютер или оборудование</option><option>Помещение или коммуникации</option><option>Учебная система</option><option>Другое</option></select></div><button class="primary" style="width:100%" onclick="toast('Ответ сохранён. Повторный анализ запущен (демо)')">Уточнить и повторить анализ</button></div></div></div></section>
+  <section class="screen" id="classification"><div class="grid two"><div class="card"><div class="result-head"><div class="check">✓</div><div><h3 style="margin:0">Пример результата ML-классификации</h3><span class="muted small">«Не работает проектор в аудитории 305, нужно подготовить его к занятию»</span></div></div><div class="result-grid"><div><small>Предсказанная категория</small><b id="classCategory">Техническое обслуживание</b></div><div><small>Подразделение назначения</small><b id="classDepartment">IT-отдел</b></div><div><small>Оценка модели</small><b id="classConfidence">92%</b></div><div><small>Приоритет</small><b>Высокий</b></div></div><div class="result" style="margin-top:15px"><b>Результат классификатора</b><p class="small muted">Техническое обслуживание · группа маршрутизации: IT-отдел. Пример показывает разницу между типом услуги и подразделением, которое её выполняет.</p></div><div class="field" style="margin-top:16px"><label>Подтвердить или изменить подразделение</label><select id="classSelect"><option>IT</option><option>АХО</option><option>Кадры</option><option>Бухгалтерия</option><option>Учебный отдел</option></select></div><div class="row"><button class="ghost" onclick="toast('Рекомендация оставлена без изменений')">Оставить рекомендацию</button><button class="primary" onclick="confirmClassification()">Подтвердить</button></div></div><div class="card"><h3>Если уверенность низкая</h3><p class="muted small">При результате ниже установленного порога RouteDesk не должен автоматически отправлять заявку. Система предлагает уточнить детали или выбрать категорию вручную.</p><div class="result"><span class="pill orange">Нужна проверка</span><h3 style="margin-top:12px">Нужно уточнение</h3><p class="small muted">Что именно не работает?</p><div class="field"><select><option>Компьютер или оборудование</option><option>Помещение или коммуникации</option><option>Учебная система</option><option>Другое</option></select></div><button class="primary" style="width:100%" onclick="toast('Уточните описание и повторите анализ')">Уточнить и повторить анализ</button></div></div></div></section>
 
   <section class="screen" id="inbox"><div class="row" style="margin-bottom:14px"><div><h3 class="section-title">Входящие заявки</h3><p class="muted small">Очередь отдела технической поддержки</p></div><span class="pill">12 новых</span></div><div class="tabs"><button class="active" onclick="toggleInbox('all',this)">Все</button><button onclick="toggleInbox('Высокий',this)">Высокий приоритет</button><button onclick="toggleInbox('Средний',this)">Средний</button><button onclick="toggleInbox('Низкий',this)">Низкий</button></div><div class="grid two"><div class="card inbox-item" data-priority="Высокий"><div class="row"><b>№2487</b><span class="pill red">Высокий</span></div><h3 style="margin-top:12px">Не работает проектор в аудитории 305</h3><p class="muted small">IT · Сегодня, 14:32 · Уверенность AI 92%</p><div class="row"><button class="primary" onclick="acceptTicket(2487)">Принять в работу</button><button class="ghost" onclick="showScreen('reroute')">Не мой отдел</button></div></div><div class="card inbox-item" data-priority="Средний"><div class="row"><b>№2486</b><span class="pill orange">Средний</span></div><h3 style="margin-top:12px">Не работает принтер на 2 этаже</h3><p class="muted small">IT · Сегодня, 14:20 · Уверенность AI 88%</p><div class="row"><button class="primary" onclick="acceptTicket(2486)">Принять в работу</button><button class="ghost" onclick="showScreen('reroute')">Не мой отдел</button></div></div><div class="card inbox-item" data-priority="Низкий"><div class="row"><b>№2485</b><span class="pill green">Низкий</span></div><h3 style="margin-top:12px">Настроить доступ к общей папке</h3><p class="muted small">IT · Сегодня, 13:55 · Уверенность AI 81%</p><div class="row"><button class="primary" onclick="acceptTicket(2485)">Принять в работу</button><button class="ghost" onclick="showScreen('reroute')">Не мой отдел</button></div></div><div class="card"><h3>Моя загрузка</h3><div class="kpi"><strong>8</strong><span class="muted small">Заявок в работе</span></div><div class="metric-line"><b>Загрузка</b><div class="barline"><i style="width:68%"></i></div><em>68%</em></div><p class="muted small">Показатели приведены для демонстрации.</p></div></div></section>
 
@@ -112,20 +255,20 @@ main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-b
 
   <section class="screen" id="notifications"><div class="row" style="margin-bottom:14px"><div><h3 class="section-title">Уведомления</h3><p class="muted small">Изменения по вашим заявкам и системные события</p></div><button class="ghost" onclick="markAllRead()">Отметить все прочитанными</button></div><div class="card" id="notificationList"><div class="ticket"><div class="ticket-icon" style="background:#e0f8ee;color:#119b70">✓</div><div style="flex:1"><b>Заявка №2487 решена</b><p>Проблема с проектором устранена · Сегодня, 16:20</p></div><span class="pill green">Новое</span></div><div class="ticket"><div class="ticket-icon">⇄</div><div style="flex:1"><b>Заявка №2486 перенаправлена</b><p>Передана в АХО · Сегодня, 15:50</p></div><span class="pill">Новое</span></div><div class="ticket"><div class="ticket-icon">✉</div><div style="flex:1"><b>Новый комментарий к заявке №2485</b><p>Исполнитель запросил уточнение · Сегодня, 15:10</p></div><span class="pill">Новое</span></div><div class="ticket"><div class="ticket-icon">▥</div><div style="flex:1"><b>Еженедельная статистика готова</b><p>Отчёт за последние 7 дней · Сегодня, 14:45</p></div></div></div></section>
 
-  <section class="screen" id="profile"><div class="grid two"><div class="card"><div class="row"><div style="display:flex;align-items:center;gap:13px"><div class="avatar" style="width:58px;height:58px;font-size:20px">ИИ</div><div><h3 style="margin:0">Иван Иванов</h3><p class="muted small">Сотрудник · Финансовый университет</p></div></div><span class="pill green">Активен</span></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="field"><label>ФИО</label><input value="Иван Иванов"></div><div class="field"><label>Рабочая почта</label><input value="ivan.ivanov@university.ru"></div><div class="field"><label>Подразделение</label><input value="Учебный отдел"></div><div class="field"><label>Должность</label><input value="Специалист"></div><button class="primary" onclick="toast('Изменения профиля сохранены (демо)')">Сохранить изменения</button></div><div class="card"><h3>Настройки</h3><div class="ticket"><div style="flex:1"><b>Уведомления о статусе</b><p>Получать изменения по своим заявкам</p></div><input type="checkbox" checked></div><div class="ticket"><div style="flex:1"><b>Комментарии исполнителей</b><p>Получать сообщения и запросы уточнений</p></div><input type="checkbox" checked></div><div class="ticket"><div style="flex:1"><b>Еженедельная сводка</b><p>Получать обзор активности</p></div><input type="checkbox"></div><div class="field" style="margin-top:15px"><label>Язык интерфейса</label><select><option>Русский</option><option>English</option></select></div><button class="ghost" onclick="toast('Настройки сохранены')">Сохранить настройки</button></div></div></section>
+  <section class="screen" id="profile"><div class="grid two"><div class="card"><div class="row"><div style="display:flex;align-items:center;gap:13px"><div class="avatar" style="width:58px;height:58px;font-size:20px">ИИ</div><div><h3 style="margin:0">Иван Иванов</h3><p class="muted small">Заявитель · Финансовый университет</p></div></div><span class="pill green">Активен</span></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="field"><label>ФИО</label><input value="Иван Иванов"></div><div class="field"><label>Почта</label><input value="ivan.ivanov@university.ru"></div><div class="field"><label>Подразделение (если есть)</label><input value="Учебный отдел"></div><div class="field"><label>Роль или статус (если есть)</label><input value="Студент, сотрудник, гость"></div><button class="primary" onclick="toast('Изменения профиля сохранены (демо)')">Сохранить изменения</button></div><div class="card"><h3>Настройки</h3><div class="ticket"><div style="flex:1"><b>Уведомления о статусе</b><p>Получать изменения по своим заявкам</p></div><input type="checkbox" checked></div><div class="ticket"><div style="flex:1"><b>Комментарии исполнителей</b><p>Получать сообщения и запросы уточнений</p></div><input type="checkbox" checked></div><div class="ticket"><div style="flex:1"><b>Еженедельная сводка</b><p>Получать обзор активности</p></div><input type="checkbox"></div><div class="field" style="margin-top:15px"><label>Язык интерфейса</label><select><option>Русский</option><option>English</option></select></div><button class="ghost" onclick="toast('Настройки сохранены')">Сохранить настройки</button></div></div></section>
 
-  <section class="screen" id="reports"><div class="card"><div class="row"><div><h3>Отчёты и выгрузки</h3><p class="muted small">Сводные данные по обработке заявок</p></div><select class="chip"><option>Последние 30 дней</option><option>Последние 7 дней</option><option>Последние 90 дней</option></select></div><div class="grid three"><div class="result"><span class="muted small">Создано</span><h2>248</h2><span class="positive small">+12% к прошлому периоду</span></div><div class="result"><span class="muted small">Решено</span><h2>220</h2><span class="positive small">+8%</span></div><div class="result"><span class="muted small">Перенаправлено</span><h2>23</h2><span class="negative small">8% от всех заявок</span></div></div><h3 style="margin-top:20px">Состав отчёта</h3><div class="ticket"><div style="flex:1"><b>Сводка по подразделениям</b><p>Объём, среднее время, SLA и просрочки</p></div><span class="pill green">Готово</span></div><div class="ticket"><div style="flex:1"><b>История перенаправлений</b><p>Причины, исходные и целевые подразделения</p></div><span class="pill green">Готово</span></div><div class="ticket"><div style="flex:1"><b>Качество классификации</b><p>Ошибки и уверенность AI</p></div><span class="pill green">Готово</span></div><div class="row" style="margin-top:18px"><button class="ghost" onclick="exportCSV()">↓ Скачать CSV</button><button class="primary" onclick="window.print()">Печать / PDF</button></div></div></section>
+  <section class="screen" id="reports"><div class="card"><div class="row"><div><h3>Отчёты и выгрузки</h3><p class="muted small">Сводные данные по обработке заявок</p></div><select class="chip"><option>Последние 30 дней</option><option>Последние 7 дней</option><option>Последние 90 дней</option></select></div><div class="grid three"><div class="result"><span class="muted small">Создано</span><h2>248</h2><span class="positive small">+12% к прошлому периоду</span></div><div class="result"><span class="muted small">Решено</span><h2>220</h2><span class="positive small">+8%</span></div><div class="result"><span class="muted small">Перенаправлено</span><h2>23</h2><span class="negative small">8% от всех заявок</span></div></div><h3 style="margin-top:20px">Состав отчёта</h3><div class="ticket"><div style="flex:1"><b>Сводка по подразделениям</b><p>Объём, среднее время, SLA и просрочки</p></div><span class="pill green">Готово</span></div><div class="ticket"><div style="flex:1"><b>История перенаправлений</b><p>Причины, исходные и целевые подразделения</p></div><span class="pill green">Готово</span></div><div class="ticket"><div style="flex:1"><b>Качество классификации</b><p>Ошибки и уверенность AI</p></div><span class="pill green">Готово</span></div><div class="report-actions"><button class="ghost" onclick="exportCSV()">Скачать CSV</button><button class="ghost" onclick="window.print()">Печать отчёта</button><button class="primary" onclick="exportReportPdf()">Сохранить в PDF</button></div><p class="small muted">Для PDF в окне печати выберите «Сохранить как PDF».</p></div></section>
 
   <nav class="mobile-nav" id="mobileNav"><button class="active" data-screen="dashboard">⌂<br>Главная</button><button data-screen="create">＋<br>Создать</button><button data-screen="requests">▤<br>Заявки</button><button data-screen="manager">▥<br>Аналитика</button><button data-screen="orgStructure">🏛<br>Структура</button><button data-screen="ai">✧<br>AI</button></nav>
 </main></div><div class="toast" id="toast"></div>
 <script>
-const titles={dashboard:['Главная','Ваши заявки и актуальная информация'],create:['Создание заявки','Опишите проблему — RouteDesk поможет определить маршрут'],requests:['Мои заявки','Отслеживайте статусы и ход обработки'],history:['История обработки','Полная история движения заявки между подразделениями'],manager:['Управленческая панель','Ключевые показатели эффективности процессов'],departments:['Аналитика подразделений','Сравнение нагрузки и скорости обработки'],orgStructure:['Структура организации','Демонстрационный макет организационной иерархии'],workload:['Нагрузка и узкие места','Где заявки ожидают дольше всего'],ai:['Качество AI','Метрики качества и сравнение моделей'],classification:['Результат AI-классификации','Проверьте рекомендацию модели перед отправкой'],inbox:['Входящие заявки','Очередь заявок для исполнителя'],executor:['Работа исполнителя','Обработка и обновление статуса заявки'],reroute:['Перенаправление заявки','Выберите правильное подразделение и зафиксируйте причину'],complete:['Завершение заявки','Зафиксируйте результат выполненной работы'],feedback:['Оценка решения','Обратная связь от автора заявки'],notifications:['Уведомления','События и изменения по заявкам'],profile:['Профиль и настройки','Личные данные и параметры уведомлений'],reports:['Отчёты','Сводная статистика и выгрузки']};
+const titles={dashboard:['Главная','Ваши заявки и актуальная информация'],create:['Создание заявки','Опишите проблему — RouteDesk поможет определить маршрут'],requests:['Мои заявки','Отслеживайте статусы и ход обработки'],history:['История обработки','Полная история движения заявки между подразделениями'],manager:['Управленческая панель','Ключевые показатели эффективности процессов'],managerAssistantScreen:['ИИ-помощник руководителя','Сводки, риски и аналитика по заявкам'],departments:['Аналитика подразделений','Сравнение нагрузки и скорости обработки'],orgStructure:['Структура организации','Демонстрационный макет организационной иерархии'],workload:['Нагрузка и узкие места','Где заявки ожидают дольше всего'],ai:['Качество AI','Метрики качества и сравнение моделей'],classification:['Результат AI-классификации','Проверьте рекомендацию модели перед отправкой'],inbox:['Входящие заявки','Очередь заявок для исполнителя'],executor:['Работа исполнителя','Обработка и обновление статуса заявки'],reroute:['Перенаправление заявки','Выберите правильное подразделение и зафиксируйте причину'],complete:['Завершение заявки','Зафиксируйте результат выполненной работы'],feedback:['Оценка решения','Обратная связь от автора заявки'],notifications:['Уведомления','События и изменения по заявкам'],profile:['Профиль и настройки','Личные данные и параметры уведомлений'],reports:['Отчёты','Сводная статистика и выгрузки']};
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));document.getElementById('pageTitle').textContent=titles[id][0];document.getElementById('pageSubtitle').textContent=titles[id][1];window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
 document.getElementById('attachment').addEventListener('change',e=>{document.getElementById('fileName').textContent=e.target.files[0]?.name||'Файл не выбран'});
 let newTicketId=2488;
-function analyzeRequest(){const d=document.getElementById('description').value.trim();if(!d){toast('Сначала опишите проблему');return}let c=document.getElementById('category').value;const text=d.toLowerCase();if(c==='Автоматически'){if(/отпуск|справк|зарплат|кадр|трудов/.test(text))c='Кадры';else if(/бух|счет|оплат|акт|финанс/.test(text))c='Бухгалтерия';else if(/аудитор|кабинет|батар|мебел|уборк|вода|сантех/.test(text))c='АХО';else if(/занят|расписан|студент|экзамен|учеб/.test(text))c='Учебный отдел';else c='IT'}const deps={'IT':'Отдел технической поддержки','АХО':'Административно-хозяйственный отдел','Кадры':'Отдел кадров','Бухгалтерия':'Бухгалтерия','Учебный отдел':'Учебный отдел'};const conf=/проект|компьют|принтер|сеть|доступ/.test(text)?92:/отпуск|зарплат|справк/.test(text)?89:/аудитор|кабинет|батар/.test(text)?86:74;document.getElementById('predCategory').textContent=c;document.getElementById('predDept').textContent=deps[c];document.getElementById('predConfidence').textContent=conf+'%';document.getElementById('predPriority').textContent=document.getElementById('priority').value;document.getElementById('confirmCategory').value=c;document.getElementById('reasonText').textContent=conf<70?'Уверенность невысокая: проверьте категорию вручную.':'Рекомендация основана на ключевых словах из описания заявки.';document.getElementById('analysisResult').style.display='block';toast('AI-анализ завершён (демо-режим)')}
-function submitTicket(){const d=document.getElementById('description').value.trim();if(!d){toast('Добавьте описание заявки');return}const id=newTicketId++;const cat=document.getElementById('confirmCategory').value;const tr=document.createElement('tr');tr.innerHTML=`<td>#${id}</td><td>${escapeHtml(d)}</td><td>${cat}</td><td><span class="pill orange">Назначена</span></td><td>${document.getElementById('priority').value}</td><td>Сегодня</td>`;document.getElementById('requestsTable').prepend(tr);document.getElementById('totalKpi').textContent='249';document.getElementById('recentList').insertAdjacentHTML('afterbegin',`<div class="ticket"><div class="ticket-icon">▣</div><div style="flex:1"><b>${escapeHtml(d)}</b><p>№${id} · ${cat} · Только что</p></div><span class="pill orange">Назначена</span></div>`);toast('Заявка №'+id+' создана и добавлена в список');document.getElementById('description').value='';document.getElementById('analysisResult').style.display='none';showScreen('requests')}
+function analyzeRequest(){const d=document.getElementById('description').value.trim();if(!d){toast('Сначала опишите проблему');return}let c=document.getElementById('category').value;const text=d.toLowerCase();if(c==='Автоматически'){if(/отпуск|справк|зарплат|кадр|трудов/.test(text))c='Кадры';else if(/бух|счет|оплат|акт|финанс/.test(text))c='Бухгалтерия';else if(/аудитор|кабинет|батар|мебел|уборк|вода|сантех/.test(text))c='АХО';else if(/занят|расписан|студент|экзамен|учеб/.test(text))c='Учебный отдел';else c='IT'}const deps={'IT':'Отдел технической поддержки','АХО':'Административно-хозяйственный отдел','Кадры':'Отдел кадров','Бухгалтерия':'Бухгалтерия','Учебный отдел':'Учебный отдел'};const conf=/проект|компьют|принтер|сеть|доступ/.test(text)?92:/отпуск|зарплат|справк/.test(text)?89:/аудитор|кабинет|батар/.test(text)?86:74;document.getElementById('predCategory').textContent=serviceTypeFor(c,d);document.getElementById('predDept').textContent=deps[c];document.getElementById('predConfidence').previousElementSibling.textContent='Уверенность демо-модели';document.getElementById('predConfidence').textContent=conf+'%';document.getElementById('predPriority').textContent=document.getElementById('priority').value;document.getElementById('confirmCategory').value=c;document.getElementById('reasonText').textContent=conf<70?'Уверенность невысокая: проверьте подразделение вручную.':`Предварительное направление: ${serviceTypeFor(c,d)}; маршрут: ${c}. Рекомендация основана на ключевых словах.`;document.getElementById('analysisResult').style.display='block';toast('AI-анализ завершён (демо-режим)')}
+function submitTicket(){const d=document.getElementById('description').value.trim();if(!d){toast('Добавьте описание заявки');return}const id=newTicketId++;const cat=document.getElementById('confirmCategory').value;const service=serviceTypeFor(cat,d);const tr=document.createElement('tr');tr.innerHTML=`<td>#${id}</td><td>${escapeHtml(d)}</td><td>${escapeHtml(service)}</td><td><span class="pill orange">Назначена</span></td><td>${document.getElementById('priority').value}</td><td>Сегодня</td>`;document.getElementById('requestsTable').prepend(tr);document.getElementById('totalKpi').textContent='249';document.getElementById('recentList').insertAdjacentHTML('afterbegin',`<div class="ticket"><div class="ticket-icon">▣</div><div style="flex:1"><b>${escapeHtml(d)}</b><p>№${id} · ${escapeHtml(service)} · Только что</p></div><span class="pill orange">Назначена</span></div>`);toast('Заявка №'+id+' создана и добавлена в список');document.getElementById('description').value='';document.getElementById('analysisResult').style.display='none';showScreen('requests')}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const orgTypeLabels={faculty:'Факультет',institute:'Институт',chair:'Кафедра',administrative:'Административная служба',technical:'Техническая служба',branch:'Филиал'};
 const orgTypeIcons={faculty:'▦',institute:'🏛',chair:'⌂',administrative:'▤',technical:'⚙',branch:'⌖'};
@@ -192,7 +335,7 @@ renderOrgStructure();
 function filterRequests(status,btn){document.querySelectorAll('#requests .tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('#requestsTable tr').forEach((r,i)=>{const text=r.innerText;r.style.display=status==='Все'||text.includes(status)?'':'none'})}
 let toastTimer;function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
 
-function confirmClassification(){const c=document.getElementById('classSelect').value;document.getElementById('classCategory').textContent=c;toast('Категория «'+c+'» подтверждена');}
+function confirmClassification(){const c=document.getElementById('classSelect').value;const text=document.getElementById('description')?.value||'Не работает проектор в аудитории 305';document.getElementById('classCategory').textContent=serviceTypeFor(c,text);toast('Подразделение «'+c+'» подтверждено');}
 function toggleInbox(priority,btn){document.querySelectorAll('#inbox .tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.inbox-item').forEach(el=>el.style.display=priority==='all'||el.dataset.priority===priority?'':'none')}
 function acceptTicket(id){toast('Заявка №'+id+' принята в работу');showScreen('executor')}
 function rerouteTicket(){const d=document.getElementById('rerouteDept').value;toast('Заявка перенаправлена: '+d);showScreen('history')}
@@ -202,6 +345,19 @@ let currentRating=1;function setRating(n,btn){currentRating=n;document.querySele
 function sendFeedback(){toast('Спасибо! Оценка '+currentRating+'/5 сохранена');showScreen('dashboard')}
 function markAllRead(){document.querySelectorAll('#notificationList .pill').forEach(p=>{p.className='pill';p.textContent='Прочитано'});toast('Все уведомления отмечены прочитанными')}
 function exportCSV(){const rows=[['Подразделение','Заявки','Среднее время','SLA'],['IT','82','1.8 ч','96%'],['АХО','69','2.6 ч','90%'],['Кадры','48','2.1 ч','93%'],['Бухгалтерия','29','2.9 ч','88%'],['Учебный отдел','20','2.2 ч','91%']];const csv='\ufeff'+rows.map(r=>r.join(';')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='routedesk-report.csv';a.click();URL.revokeObjectURL(a.href)}
+function exportReportPdf(){
+ const report=document.getElementById('reports').cloneNode(true);
+ report.querySelectorAll('.report-actions,button').forEach(element=>element.remove());
+ const period=report.querySelector('select');
+ if(period){const label=document.createElement('strong');label.textContent=period.selectedOptions[0]?.textContent||'Отчёт';period.replaceWith(label)}
+ const popup=window.open('','_blank');
+ if(!popup){toast('Разрешите всплывающие окна, чтобы открыть отчёт для сохранения в PDF');return}
+ popup.document.open();
+ popup.document.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RouteDesk — отчёт</title><style>
+ body{font:14px Arial,sans-serif;color:#171b45;margin:28px}h1{font-size:22px;margin:0 0 18px}.screen{display:block!important}.card{border:0!important;box-shadow:none!important;padding:0!important}.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.result{padding:14px;border:1px solid #ddd;border-radius:10px;background:#f8f8fc}.ticket{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #eee}.muted{color:#62677f}.small{font-size:12px}.pill{border-radius:20px;padding:4px 8px;background:#eee}.report-actions{display:none!important}@media print{body{margin:12mm}.result,.ticket{break-inside:avoid}}
+ </style></head><body><h1>RouteDesk · отчёт по обработке заявок</h1>${report.innerHTML}<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));<\/script></body></html>`);
+ popup.document.close();
+}
 document.getElementById('resolutionFile').addEventListener('change',e=>{document.getElementById('resolutionFileName').textContent=e.target.files[0]?.name||'Файл не выбран'});
 </script>
 <script src="routedesk-classifier-model.js"></script>
@@ -225,9 +381,21 @@ const COL={'IT':'#5638dc','АХО':'#4389f5','Кадры':'#f7b24b','Бухга�
 const BASE={'IT':82,'АХО':69,'Кадры':48,'Бухгалтерия':29,'Учебный отдел':20};
 const norm=s=>s.toLowerCase().replace(/ё/g,'е');
 const MIN_RECOMMENDATION_CONFIDENCE=Math.round(RouteDeskClassifier.minConfidence*100);
-function classify(raw){const result=RouteDeskClassifier.predict(raw);return {cat:result.category,conf:Math.round(result.confidence*100),hits:[],alternatives:result.classes.slice(1,3)}}
+const localWorkContext=/оборудован|устройств|акт\w*\s+зал|принтер|компьют|ноутбук|монитор|клавиатур|мыш|проектор|wi-?fi|вайфай|интернет|сеть|почт|парол|доступ|программ|ламп|светильник|батар|отоплен|двер|замок|окн|раковин|туалет|кран|розетк|кондиционер|мебел|стул|стол|уборк|ремонт|сантех|общежит|кабинет|аудитор|корпус|этаж|справк|отпуск|больнич|зарплат|кадр|трудов|пропуск|поселен|расписан|экзамен|оценк|ведомост|стипенд|студент|дисциплин|командиров|документ|заявлен|учебн/i;
+const localRequestIntent=/помогите|помощь|вопрос|проблем|обращени|не понимаю|не знаю куда|подскажите|нужно|нужен|нужна|хочу|прошу|необходимо|получить|оформить|сделать|не работает|слом|протека|сроч|требуется|оборудован/i;
+function classify(raw){
+ const result=RouteDeskClassifier.predict(raw),normalized=norm(raw),confidence=Math.round(result.confidence*100);
+ const hasWorkContext=localWorkContext.test(normalized),hasRequestIntent=localRequestIntent.test(normalized);
+ const margin=(result.classes[0]?.confidence||0)-(result.classes[1]?.confidence||0);
+ const alphanumericCount=[...raw].filter(character=>/[a-zа-яё0-9]/i.test(character)).length;
+ const likelyJunk=!hasWorkContext&&!hasRequestIntent&&confidence<=22&&margin<.01;
+ const requestStatus=alphanumericCount<3||likelyJunk?'off_topic':!hasWorkContext||confidence<MIN_RECOMMENDATION_CONFIDENCE||margin<.06?'needs_clarification':'actionable';
+ return {cat:result.category,conf:confidence,hits:[],alternatives:result.classes.slice(1,3),request_status:requestStatus,needs_review:requestStatus==='needs_clarification'}
+}
 async function classifyViaApi(text){if(!window.RouteDeskAPI||!RouteDeskAPI.isConnected())throw new Error('Войдите в систему, чтобы использовать серверную русскоязычную модель.');const result=await RouteDeskAPI.classify(text);if(!result)throw new Error(RouteDeskAPI.getLastError()||'Серверная классификация не выполнена.');return result}
-function detectPrio(t){t=norm(t);if(/срочн|горит|немедленн|сегодня|завтра|авари|протека|затоп|до \d{1,2}[:.]\d{2}/.test(t))return 'Высокий';if(/не срочно|когда будет время|в течение недели/.test(t))return 'Низкий';return 'Средний'}
+function serviceTypeFor(category,text,modelServiceType){if(modelServiceType)return modelServiceType;if(category==='IT'&&/проектор|интерактивн\w*\s+доск|микрофон|акустическ\w*\s+систем|колонки|hdmi|оборудован|акт\w*\s+зал|принтер|сканер|\bмфу\b|многофункциональн\w*\s+аппарат|монитор|ноутбук|компьютер/i.test(text))return'Техническое обслуживание';if(category==='IT')return'ИТ-поддержка';return category||'Не определено'}
+window.serviceTypeFor=serviceTypeFor;
+function detectPrio(t){t=norm(t);if(/не\s+срочн|когда будет время|в течение недели/.test(t))return 'Низкий';if(/срочн|горит|немедленн|сегодня|завтра|авари|протека|затоп|до \d{1,2}[:.]\d{2}/.test(t))return 'Высокий';return 'Средний'}
 window.detectRequestPriority=detectPrio;
 const $=id=>document.getElementById(id);
 function renderLiveClassificationGuide(){
@@ -243,7 +411,7 @@ const tm=()=>new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-dig
 const dt=()=>new Date().toLocaleDateString('ru-RU');
 const H=(a)=>a.map(x=>['done',x[0],x[1]]);
 let T=[
-{id:2487,text:'Не работает проектор в аудитории 305',cat:'IT',seed:'IT',conf:74,prio:'Высокий',st:'В работе',date:'29.10.2026',time:'14:32',re:1,h:H([['Заявка создана','Иван Иванов · 14:32'],['Классифицирована AI','Категория АХО · уверенность 74% · 14:33'],['Назначена в АХО','Первоначальная маршрутизация · 14:35'],['Перенаправлена в IT','Причина: оборудование относится к технической поддержке · 14:48'],['Принята в работу','Исполнитель: Петров С.А. · 15:02']])},
+{id:2487,text:'Не работает проектор в аудитории 305',cat:'IT',seed:'IT',conf:74,prio:'Высокий',st:'В работе',date:'29.10.2026',time:'14:32',re:1,h:H([['Заявка создана','Иван Иванов · 14:32'],['Классифицирована AI','Направление услуги Техническое обслуживание · маршрут IT · уверенность 74% · 14:33'],['Назначена в АХО','Первоначальная маршрутизация · 14:35'],['Перенаправлена в IT','Причина: оборудование относится к технической поддержке · 14:48'],['Принята в работу','Исполнитель: Демо Алексей Ветров · 15:02']])},
 {id:2486,text:'Протекает батарея в кабинете 214',cat:'АХО',seed:'АХО',conf:91,prio:'Высокий',st:'Назначена',date:'29.10.2026',time:'13:50',re:0,h:H([['Заявка создана','Иван Иванов · 13:50'],['Классифицирована AI','Категория АХО · уверенность 91% · 13:50'],['Назначена в АХО','Маршрутизация · 13:51']])},
 {id:2485,text:'Оформление отпуска',cat:'Кадры',seed:'Кадры',conf:87,prio:'Низкий',st:'Решена',date:'27.10.2026',time:'10:12',re:0,h:H([['Заявка создана','Иван Иванов · 10:12'],['Классифицирована AI','Категория Кадры · уверенность 87% · 10:12'],['Назначена в Отдел кадров','Маршрутизация · 10:13'],['Решена','Приказ оформлен · 27.10.2026']])},
 {id:2484,text:'Не работает принтер на 2 этаже',cat:'IT',seed:'IT',conf:78,prio:'Средний',st:'Назначена',date:'29.10.2026',time:'14:20',re:0,h:H([['Заявка создана','Иван Иванов · 14:20'],['Классифицирована AI','Категория IT · уверенность 78% · 14:20'],['Назначена в IT','Маршрутизация · 14:21']])},
@@ -261,14 +429,39 @@ function loadDemoData(){try{const raw=localStorage.getItem(DEMO_STORAGE_KEY);if(
  }catch(error){console.error('Не удалось загрузить сохранённые демо-данные:',error);$('demoStorageStatus').textContent='Не удалось восстановить демо-данные · начат новый сценарий';toast('Не удалось загрузить сохранённые данные демо')}}
 function saveDemoData(){try{localStorage.setItem(DEMO_STORAGE_KEY,JSON.stringify({version:1,tickets:T,sessRe,sessRes}));$('demoStorageStatus').textContent='Демо-данные · сохранены в этом браузере'}
  catch(error){console.error('Не удалось сохранить демо-данные:',error);$('demoStorageStatus').textContent='Изменения не сохранены после закрытия страницы';toast('Не удалось сохранить демо-данные в этом браузере')}}
-function resetDemoData(){if(!confirm('Сбросить демо и удалить созданные в этом браузере заявки?'))return;
- try{localStorage.removeItem(DEMO_STORAGE_KEY)}catch(error){console.error('Не удалось очистить сохранённые демо-данные:',error);toast('Не удалось сбросить сохранённые данные');return}
+function resetDemoData(){if(window.RouteDeskAPI?.isConnected()){toast('Сброс демо доступен только после выхода из backend.');return}if(!confirm('Сбросить демо и удалить созданные в этом браузере заявки?'))return;
+ try{localStorage.removeItem(DEMO_STORAGE_KEY);localStorage.removeItem('routedesk_last_request')}catch(error){console.error('Не удалось очистить сохранённые демо-данные:',error);toast('Не удалось сбросить сохранённые данные');return}
  T=JSON.parse(JSON.stringify(INITIAL_TICKETS));cur=2487;nextId=2488;sessRe=0;sessRes=0;fil='all';inboxDepartment='all';last=null;pendingClarificationQuestions=[];clarificationAnswered=true;
- $('description').value='';$('attachment').value='';$('fileName').textContent='Файл не выбран';$('analysisResult').style.display='none';
+ $('description').value='';$('attachment').value='';$('fileName').textContent='Файл не выбран';$('analysisResult').style.display='none';window.resetCreateRequest?.();
  $('demoStorageStatus').textContent='Демо-данные · сохранены в этом браузере';setRole('emp');renderAll();toast('Демо возвращено к исходным данным')}
+window.resetDemoData=resetDemoData;
 loadDemoData();
-window.setPendingClassification=(text,cat,conf,pr)=>{last={text,cat,conf,pr,manual:false};pendingClarificationQuestions=[];clarificationAnswered=true};
+window.setPendingClassification=(text,cat,conf,pr)=>{last={text,cat,conf,pr,manual:conf==null,manualReason:conf==null?'Категория выбрана по быстрому шаблону.':undefined};pendingClarificationQuestions=[];clarificationAnswered=true};
 const get=id=>T.find(t=>t.id===id);
+const serviceLabel=t=>serviceTypeFor(t.cat,t.text);
+function renderServiceLabels(){
+ const recent=Array.from(document.querySelectorAll('#recentList .ticket'));
+ T.slice().sort((a,b)=>b.id-a.id).slice(0,5).forEach((ticket,index)=>{
+  const paragraph=recent[index]?.querySelector('p');
+  if(paragraph)paragraph.textContent=`№${ticket.id} · ${serviceLabel(ticket)} · ${ticket.seed?ticket.date:'Только что'}`;
+ });
+ const requestRows=Array.from(document.querySelectorAll('#requestsTable tr'));
+ T.slice().sort((a,b)=>b.id-a.id).forEach((ticket,index)=>{
+  const cell=requestRows[index]?.cells[2];
+  if(cell)cell.textContent=serviceLabel(ticket);
+ });
+ document.querySelectorAll('#inbox .inbox-item').forEach(card=>{
+  const id=Number(card.querySelector('.row b')?.textContent.replace('№',''));
+  const ticket=get(id);
+  const paragraph=card.querySelector('.muted.small');
+  if(ticket&&paragraph)paragraph.textContent=`${serviceLabel(ticket)} · маршрут: ${DEPT[ticket.cat]} · ${ticket.seed?`${ticket.date}, ${ticket.time}`:'Только что'} · Уверенность AI ${ticket.conf?ticket.conf+'%':'выбрано вручную'}`;
+ });
+ const current=get(cur);
+ const executorRecommendation=document.querySelector('#executor .result p');
+ if(current&&executorRecommendation)executorRecommendation.textContent=`Направление: ${serviceLabel(current)} · маршрут: ${DEPT[current.cat]} · ${current.conf?current.conf+'%':'выбрано вручную'}`;
+ const historyRoute=document.querySelector('#history .result p');
+ if(current&&historyRoute)historyRoute.textContent=`Направление услуги: ${serviceLabel(current)} · текущий отдел: ${DEPT[current.cat]}`;
+}
 const pc=p=>p==='Высокий'?'red':p==='Средний'?'orange':'green';
 const sc_=s=>s==='Решена'?'green':s==='Назначена'?'orange':'';
 const pill=(c,t)=>`<span class="pill ${c}">${t}</span>`;
@@ -291,7 +484,7 @@ function renderInbox(){const newTickets=T.filter(t=>t.st==='Назначена')
  const departmentOptions=[['all','Все подразделения'],...CATS.map(category=>[category,DEPT[category]])];
  const departmentLabel=inboxDepartment==='all'?'всех подразделений':DEPT[inboxDepartment];
  const tab=(p,l)=>`<button class="${fil===p?'active':''}" onclick="toggleInbox('${p}')">${l}</button>`;
- $('inbox').innerHTML=`<div class="row" style="margin-bottom:14px"><div><h3 class="section-title">Входящие заявки</h3><p class="muted small">Новые заявки из ${departmentLabel} · исполнитель Петров С.А.</p></div>${pill('',q.length+' в очереди')}</div><div class="field" style="max-width:380px"><label for="inboxDepartment">Подразделение</label><select id="inboxDepartment" onchange="setInboxDepartment(this.value)">${departmentOptions.map(([value,label])=>`<option value="${value}"${inboxDepartment===value?' selected':''}>${escapeHtml(label)}</option>`).join('')}</select></div><div class="tabs">${tab('all','Все приоритеты')}${tab('Высокий','Высокий приоритет')}${tab('Средний','Средний')}${tab('Низкий','Низкий')}</div><div class="grid two">${q.map(t=>`<div class="card inbox-item"><div class="row"><b>№${t.id}</b>${pill(pc(t.prio),t.prio)}</div><h3 style="margin-top:12px">${escapeHtml(t.text)}</h3><p class="muted small">${escapeHtml(t.cat)} · ${escapeHtml(DEPT[t.cat])} · ${t.seed?t.date+', '+t.time:'Только что'} · Уверенность AI ${t.conf?t.conf+'%':'выбрано вручную'}</p><div class="row"><button class="primary" onclick="acceptTicket(${t.id})">Принять в работу</button><button class="ghost" onclick="openReroute(${t.id})">Не мой отдел</button></div></div>`).join('')||'<div class="card muted">Нет заявок в этой очереди</div>'}<div class="card"><h3>Моя загрузка</h3><div class="kpi"><strong>${work}</strong><span class="muted small">Заявок в работе</span></div><div class="metric-line"><b>Загрузка</b><div class="barline"><i style="width:${Math.min(95,30+work*5)}%"></i></div><em>${Math.min(95,30+work*5)}%</em></div><p class="muted small">Количество активных демо-заявок.</p></div></div>`}
+ $('inbox').innerHTML=`<div class="row" style="margin-bottom:14px"><div><h3 class="section-title">Входящие заявки</h3><p class="muted small">Новые заявки из ${departmentLabel} · исполнитель Демо Алексей Ветров</p></div>${pill('',q.length+' в очереди')}</div><div class="field" style="max-width:380px"><label for="inboxDepartment">Подразделение</label><select id="inboxDepartment" onchange="setInboxDepartment(this.value)">${departmentOptions.map(([value,label])=>`<option value="${value}"${inboxDepartment===value?' selected':''}>${escapeHtml(label)}</option>`).join('')}</select></div><div class="tabs">${tab('all','Все приоритеты')}${tab('Высокий','Высокий приоритет')}${tab('Средний','Средний')}${tab('Низкий','Низкий')}</div><div class="grid two">${q.map(t=>`<div class="card inbox-item"><div class="row"><b>№${t.id}</b>${pill(pc(t.prio),t.prio)}</div><h3 style="margin-top:12px">${escapeHtml(t.text)}</h3><p class="muted small">${escapeHtml(t.cat)} · ${escapeHtml(DEPT[t.cat])} · ${t.seed?t.date+', '+t.time:'Только что'} · Уверенность AI ${t.conf?t.conf+'%':'выбрано вручную'}</p><div class="row"><button class="primary" onclick="acceptTicket(${t.id})">Принять в работу</button><button class="ghost" onclick="openReroute(${t.id})">Не мой отдел</button></div></div>`).join('')||'<div class="card muted">Нет заявок в этой очереди</div>'}<div class="card"><h3>Моя загрузка</h3><div class="kpi"><strong>${work}</strong><span class="muted small">Заявок в работе</span></div><div class="metric-line"><b>Загрузка</b><div class="barline"><i style="width:${Math.min(95,30+work*5)}%"></i></div><em>${Math.min(95,30+work*5)}%</em></div><p class="muted small">Количество активных демо-заявок.</p></div></div>`}
 function renderExec(){const t=get(cur);if(!t||t.st!=='В работе'){$('executor').innerHTML='<div class="card"><h3>Нет заявки в работе</h3><p class="muted small">Откройте входящие и примите заявку в работу.</p><button class="primary" onclick="showScreen(\'inbox\')">К входящим</button></div>';return}
  $('executor').innerHTML=`<div class="grid two"><div class="card"><div class="row">${pill('','№'+t.id+' · В работе')}${pill(pc(t.prio),t.prio+' приоритет')}</div><h2 style="font-size:21px">${escapeHtml(t.text)}</h2><p class="muted small">Создана Иваном Ивановым · ${t.date}, ${t.time}</p><div class="result"><b>Рекомендация AI</b><p class="small">${t.cat} · ${DEPT[t.cat]} · ${t.conf?t.conf+'%':'выбрано вручную'}</p></div><h3 style="margin-top:18px">Действия исполнителя</h3><div class="field"><label>Статус</label><select id="executorStatus"><option>В работе</option><option>Ожидает информации</option><option>Ожидает комплектующие</option></select></div><div class="field"><label>Комментарий для автора</label><textarea id="executorComment" placeholder="Напишите, что уже проверено или что требуется от сотрудника"></textarea></div><div class="row"><button class="ghost" onclick="saveExecutorComment()">Сохранить комментарий</button><button class="primary" onclick="openComplete(${t.id})">Завершить заявку</button></div></div><div class="card"><h3>Информация о заявке</h3><div class="ticket"><div class="ticket-icon">И</div><div><b>Иван Иванов</b><p>Автор · сотрудник</p></div></div><div class="ticket"><div class="ticket-icon">${escapeHtml(t.cat)}</div><div><b>${DEPT[t.cat]}</b><p>Текущее подразделение</p></div></div><div class="ticket"><div class="ticket-icon">◷</div><div><b>Перенаправлений</b><p>${t.re}</p></div></div><button class="ghost" style="width:100%" onclick="openTicket(${t.id})">Посмотреть историю маршрута</button></div></div>`}
 function renderHist(){const t=get(cur);if(!t)return;
@@ -304,7 +497,7 @@ function renderMgr(){const s=document.querySelector('#manager svg');if(s&&!s.dat
 function renderRR(){const t=get(cur);if(!t)return;document.querySelector('#reroute h3').textContent='Перенаправление заявки №'+t.id;
  document.querySelector('#reroute .timeline').innerHTML=t.h.map(s=>`<div class="step done"><strong>${s[1]}</strong><p>${escapeHtml(s[2])}</p></div>`).join('')+'<div class="step"><strong>Передача в выбранный отдел</strong><p>Ожидает подтверждения</p></div>';
  const sel=$('rerouteDept'),opt=[...sel.options].find(o=>!o.text.includes(t.cat==='Кадры'?'кадров':t.cat==='IT'?'(IT)':t.cat));if(opt)sel.value=opt.value||opt.text}
-function renderAll(){renderDash();renderReq();renderInbox();renderExec();renderHist();renderAI();renderMgr()}
+function renderAll(){renderDash();renderReq();renderInbox();renderExec();renderHist();renderAI();renderMgr();renderServiceLabels()}
 const _show=window.showScreen;
 window.showScreen=function(id){_show(id);if(id==='complete'){const t=get(cur);if(t)document.querySelector('#complete h3').textContent='Завершение заявки №'+t.id}if(id==='reroute')renderRR();renderAll()};
 window.getCurrentTicketId=()=>cur;
@@ -314,7 +507,7 @@ window.openReroute=id=>{cur=id;showScreen('reroute')};
 window.openComplete=id=>{cur=id;showScreen('complete')};
 window.toggleInbox=p=>{fil=p;renderInbox()};
 window.setInboxDepartment=department=>{inboxDepartment=CATS.includes(department)?department:'all';renderInbox()};
-window.acceptTicket=id=>{const t=get(id);t.st='В работе';t.h.push(['done','Принята в работу','Исполнитель: Петров С.А. · '+tm()]);cur=id;saveDemoData();toast('Заявка №'+id+' принята в работу');showScreen('executor')};
+window.acceptTicket=id=>{const t=get(id);t.st='В работе';t.h.push(['done','Принята в работу','Исполнитель: Демо Алексей Ветров · '+tm()]);cur=id;saveDemoData();toast('Заявка №'+id+' принята в работу');showScreen('executor')};
 window.rerouteTicket=function(){const t=get(cur),v=$('rerouteDept').value||$('rerouteDept').selectedOptions[0].text;
  const n=v.includes('(IT)')?'IT':v.includes('(АХО)')?'АХО':v.includes('кадров')?'Кадры':v.includes('Бухгалтерия')?'Бухгалтерия':'Учебный отдел';
  if(n===t.cat){toast('Выберите другое подразделение');return}
@@ -331,12 +524,18 @@ function renderClarificationQuestions(questions){
  if(!questions.length){panel.hidden=true;panel.innerHTML='';return}
  panel.hidden=false;
  panel.innerHTML=`<div class="result" style="margin-top:14px"><b>Нужно уточнение для маршрутизации</b>
-  <p class="small muted">Ответ добавится к обращению, после чего RouteDesk повторит анализ. Если не хотите отвечать, выберите категорию вручную.</p>
+  <p class="small muted">Ответ поможет точнее определить маршрут. Можно не отвечать и отправить заявку по предварительной рекомендации.</p>
   <ul>${questions.map(question=>`<li>${escapeHtml(question)}</li>`).join('')}</ul>
   <div class="field"><label for="clarificationAnswer">Ваш ответ</label>
   <textarea id="clarificationAnswer" rows="3" placeholder="Например: корпус 2, аудитория 305"></textarea></div>
   <button class="ghost" type="button" onclick="submitClarificationAnswer()">Добавить ответ и повторить анализ</button></div>`;
 }
+window.clearRequestClassification=function(){
+ window.cancelScheduledRequestAnalysis?.();
+ last=null;pendingClarificationQuestions=[];clarificationAnswered=true;
+ renderClarificationQuestions([]);
+ window.lastRequestStatus=null;window.lastRequestSignature='';
+};
 function fallbackClarifyingQuestions(text,category,needsReview){
  const normalized=norm(text);
  const equipment=/принтер|картридж|тонер|компьютер|ноутбук|монитор|клавиатур|мыш|проектор|ламп|светильник|батаре|радиатор|двер|замок|окн|раковин|туалет|кран|труб|розетк|кондиционер/;
@@ -360,36 +559,89 @@ window.submitClarificationAnswer=async function(){
  await window.analyzeRequest();
 };
 window.analyzeRequest=async function(){const d=$('description').value.trim();if(!d){toast('Сначала опишите проблему');return}
+ const fieldDetails=[...document.querySelectorAll('#quickActionFields [data-quick-field]')].map(input=>`${input.dataset.quickField.replaceAll('_',' ')}: ${input.value.trim()}`).filter(Boolean);
+ const analysisText=[d,...fieldDetails].join('\n');
  const selected=$('category').value,prioritySelection=$('priority').value;let prediction=null,apiError=null,manualSelection=selected!=='Автоматически';
- if(!manualSelection){try{if(RouteDeskAPI.isConnected())toast('Анализирую обращение русскоязычной моделью…');prediction=await classifyViaApi(d)}catch(error){apiError=error;console.warn('Classifier API unavailable; using local model:',error)}}
- const localPrediction=prediction?null:classify(d),suggestedCategory=prediction?.category||localPrediction?.cat;
+ if(!manualSelection){try{if(RouteDeskAPI.isConnected())toast('Анализирую обращение русскоязычной моделью…');prediction=await classifyViaApi(analysisText)}catch(error){apiError=error;console.warn('Classifier API unavailable; using local model:',error)}}
+ const localPrediction=prediction?null:classify(analysisText);
+ const requestStatus=prediction?.request_status||localPrediction?.request_status||(prediction?.needs_review?'needs_clarification':'actionable');
+ if(requestStatus==='off_topic'){
+  const message=prediction?.request_message||'Похоже, это сообщение не описывает рабочую заявку. Исполнитель его не получит. Опишите проблему или нужную услугу.';
+  pendingClarificationQuestions=[];clarificationAnswered=true;
+  $('predCategory').textContent='Не распознано как заявка';
+  $('predDept').textContent='Исполнитель не получит сообщение';
+  $('predConfidence').textContent='Не направляется';
+  $('predConfidence').previousElementSibling.textContent='Статус проверки';
+  $('predPriority').textContent='—';
+  $('reasonText').textContent=message;
+  $('confirmCategory').value='';
+  $('confirmCategoryField').hidden=true;
+  $('manualRouteField').hidden=true;
+  $('routeChoices').hidden=true;
+  $('routeChoices').innerHTML='';
+  $('routeDestination').textContent='Не направляется исполнителю';
+  $('serviceOwner').textContent='Не назначается';
+  $('serviceChecklistWrap').hidden=true;
+  renderClarificationQuestions([]);
+  last={text:d,cat:null,conf:null,pr:null,manual:true,request_status:'off_topic'};
+  window.lastRequestStatus='off_topic';
+  $('resultTitle').textContent='Сообщение не отправлено';
+  $('analysisResult').style.display='block';
+  toast('Исполнитель не получит это сообщение');
+  return;
+ }
+ const suggestedCategory=prediction?.category||localPrediction?.cat;
+ const suggestedServiceType=serviceTypeFor(suggestedCategory,analysisText,prediction?.service_type);
  const confidence=prediction?Math.round(prediction.confidence*100):localPrediction?.conf;
- const knownCategory=CATS.includes(suggestedCategory),needsReview=manualSelection?false:!!prediction?.needs_review||!knownCategory||confidence<MIN_RECOMMENDATION_CONFIDENCE;
- const clarificationQuestions=prediction?.clarifying_questions||fallbackClarifyingQuestions(d,suggestedCategory,needsReview);
+ const knownCategory=CATS.includes(suggestedCategory),needsReview=manualSelection?false:!!prediction?.needs_review||!!localPrediction?.needs_review||!knownCategory||confidence<MIN_RECOMMENDATION_CONFIDENCE;
+ const clarificationQuestions=prediction?.clarifying_questions||fallbackClarifyingQuestions(analysisText,suggestedCategory,needsReview);
  pendingClarificationQuestions=clarificationQuestions;clarificationAnswered=clarificationQuestions.length===0;
- const category=manualSelection?selected:suggestedCategory,manual=manualSelection||needsReview;
- const priorityNames={urgent:'Срочный',high:'Высокий',normal:'Средний',low:'Низкий'};
- const suggestedPriority=prediction?.suggested_priority?priorityNames[prediction.suggested_priority]:null;
- const priority=prioritySelection.startsWith('Определить')?(suggestedPriority||detectPrio(d)):prioritySelection;
- $('predCategory').textContent=category||'Не определено';$('predDept').textContent=prediction?.department||DEPT[category]||'Нужен выбор вручную';
- $('predConfidence').textContent=manualSelection?'выбрано вручную':`${confidence}%${needsReview?' (нужно уточнение)':''}`;$('predConfidence').previousElementSibling.textContent=prediction?'Оценка сходства':'Уверенность';$('predPriority').textContent=priority;
+ const category=manualSelection?selected:(CATS.includes(suggestedCategory)?suggestedCategory:'IT'),manual=manualSelection;
+ const priority=prioritySelection.startsWith('Определить')?window.detectRequestPriority(analysisText):prioritySelection;
+ $('predCategory').textContent=serviceTypeFor(category,analysisText,prediction?.service_type);$('predDept').textContent=prediction?.department||DEPT[category]||'Нужен выбор вручную';
+ $('predConfidence').textContent=manualSelection?'выбрано вручную':`${confidence}%${needsReview?' (нужно уточнение)':''}`;$('predConfidence').previousElementSibling.textContent=prediction?.similarity_score!=null?'Оценка сходства':prediction?'Уверенность модели':'Уверенность';$('predPriority').textContent=priority;
  const details=[];if(prediction?.object)details.push(`Объект: ${prediction.object}`);if(prediction?.location)details.push(`Место: ${prediction.location}`);
- const recommendation=prediction?.recommended_assignee;if(recommendation)details.push(`Рекомендуемый исполнитель: ${recommendation.executor} · ${recommendation.score==null?'сравнительный балл пока не рассчитан':`сравнительный балл ${recommendation.score}/100`} · активных заявок: ${recommendation.active_tickets} · закрыто за 30 дней: ${recommendation.completed_last_30_days}${recommendation.reason?`. ${recommendation.reason.replace(/[.。]+$/,'')}`:''}`);
+ const recommendation=prediction?.recommended_assignee;if(recommendation){const average= recommendation.average_resolution_hours==null?'—':`${Number(recommendation.average_resolution_hours).toFixed(1)} ч`;details.push(`Рекомендация назначения: ${recommendation.executor} · активных заявок: ${recommendation.active_tickets} · закрыто за 30 дней: ${recommendation.completed_last_30_days} · среднее время решения: ${average}${recommendation.reason?`. ${recommendation.reason.replace(/[.。]+$/,'')}`:''}`)}
  const modelLabel=prediction?.model_name||'локальная браузерная модель';
- let reason=manualSelection?'Категория выбрана пользователем.':needsReview?`Модель ${modelLabel} предложила «${suggestedCategory||'неопределённую категорию'}», но просит подтвердить или изменить результат.`:`Предварительная рекомендация модели ${modelLabel}.`;if(prediction)reason+=' Оценка сходства с примерами не является калиброванной вероятностью.';
+ let reason=manualSelection?'Подразделение выбрано пользователем.':needsReview?`Модель ${modelLabel} не уверена в направлении «${suggestedServiceType||'не определено'}» (маршрут: ${category}). Заявку можно отправить по этому предварительному маршруту; менять его необязательно.`:`Предварительная рекомендация модели ${modelLabel}: ${suggestedServiceType||'направление не определено'}.`;if(prediction)reason+=prediction.similarity_score!=null?' Оценка сходства с примерами не является калиброванной вероятностью.':'Оценка модели не является калиброванной вероятностью.';
  if(apiError)reason+=` Серверная модель недоступна: ${apiError.message} Использована встроенная модель.`;
  if(details.length)reason+=` ${details.join(' · ')}.`;
- $('reasonText').textContent=reason;$('confirmCategory').value=manualSelection?selected:manual||clarificationQuestions.length?'':category;
+ $('reasonText').textContent=reason;$('confirmCategory').value=category;
+ $('routeDestination').textContent=(prediction?.department||DEPT[category])||'Подразделение не определено';
+ $('confidenceTitle').textContent=prediction?.similarity_score!=null?'Оценка сходства':prediction?'Уверенность модели':'Результат локальной модели';
+ $('resultTitle').textContent=needsReview?'Предварительный маршрут · можно отправить':'Предварительный маршрут';
+ window.updateRouteDeskCard?.(category,prediction?.department);
+ const routeChoices=$('routeChoices');
+ if(needsReview&&!manualSelection){
+  const choices=[...new Set([CATS.includes(suggestedCategory)?suggestedCategory:null,...CATS].filter(Boolean))].slice(0,3);
+  routeChoices.innerHTML=choices.map(choice=>`<button type="button" data-route-category="${escapeHtml(choice)}" aria-pressed="false">Это про: ${escapeHtml(choice)}</button>`).join('');
+  routeChoices.hidden=false;
+  routeChoices.querySelectorAll('[data-route-category]').forEach(button=>button.addEventListener('click',()=>{
+   const chosen=button.dataset.routeCategory;
+   $('confirmCategory').value=chosen;$('category').value=chosen;$('routeDestination').textContent=DEPT[chosen];
+   $('resultTitle').textContent='Маршрут выбран';$('serviceOwner').textContent=`Специалисты: ${DEPT[chosen]}`;
+   routeChoices.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+   pendingClarificationQuestions=[];clarificationAnswered=true;
+   last={...last,manual:true,manualReason:'Категория выбрана пользователем.'};
+  }));
+ }else{routeChoices.hidden=true;routeChoices.innerHTML=''}
+ $('confirmCategoryField').hidden=!needsReview&&!manualSelection;
+ const categoryLabel=$('confirmCategoryField').querySelector('label');
+ if(categoryLabel)categoryLabel.textContent=needsReview?'Изменить предложенный маршрут (необязательно)':'Подразделение';
+ $('manualRouteField').hidden=true;
  renderClarificationQuestions(clarificationQuestions);
  const manualReason=manualSelection?'Категория выбрана пользователем.':'Уверенность модели недостаточна, категория подтверждена вручную.';
- last={text:d,cat:suggestedCategory||category,conf:manualSelection?null:confidence,pr:priority,manual,manualReason};
+ last={text:d,cat:suggestedCategory||category,conf:manualSelection?null:confidence,pr:priority,manual,manualReason,request_status:requestStatus};
+ window.lastRequestStatus=requestStatus;
  $('analysisResult').style.display='block';toast(clarificationQuestions.length?'RouteDesk запросил уточнение':manual&&!manualSelection?'Проверьте и подтвердите категорию':prediction?'Классификация выполнена русскоязычной моделью':'Классификация выполнена локальной моделью')};
-window.submitTicket=function(){const d=$('description').value.trim();if(!d){toast('Добавьте описание заявки');return}
- if(!last||last.text!==d){toast('Сначала нажмите «Проанализировать»');return}
+window.submitTicket=async function(){const d=$('description').value.trim();if(!d){toast('Добавьте описание заявки');return}
+ if(!last||last.text!==d)await window.analyzeRequest();
+ if(!last||last.text!==d){toast('RouteDesk не смог завершить анализ. Попробуйте ещё раз.');return}
+ if(last.request_status==='off_topic')return;
  if(pendingClarificationQuestions.length&&!clarificationAnswered&&!$('confirmCategory').value){toast('Ответьте на уточнение или вручную выберите категорию');return}
  const cat=$('confirmCategory').value;if(!cat){toast('Выберите подразделение вручную');return}
  const id=nextId++,x=tm(),h=[['done','Заявка создана','Иван Иванов · '+x]];
- h.push(['done','Классифицирована AI',last.manual?last.manualReason+' · '+x:'Категория '+last.cat+' · уверенность '+last.conf+'% · '+x]);
+ h.push(['done','Классифицирована AI',last.manual?last.manualReason+' · '+x:'Направление услуги '+serviceTypeFor(last.cat,last.text)+' · маршрут '+last.cat+' · уверенность '+last.conf+'% · '+x]);
  if(last.cat&&cat!==last.cat)h.push(['done','Категория изменена вручную',last.cat+' → '+cat+' (подтверждено пользователем)']);
  h.push(['done','Назначена в '+cat,'Маршрутизация · '+x]);
  T.unshift({id,text:d,cat,conf:last.manual?null:last.conf,prio:last.pr,st:'Назначена',date:dt(),time:x,re:0,h});cur=id;last=null;pendingClarificationQuestions=[];clarificationAnswered=true;saveDemoData();
@@ -397,41 +649,331 @@ window.submitTicket=function(){const d=$('description').value.trim();if(!d){toas
  toast('Заявка №'+id+' создана. Роль «Исполнитель» увидит её во входящих');showScreen('requests')};
 // роли и компактное меню
 const meta={};document.querySelectorAll('#sideNav button').forEach(b=>meta[b.dataset.screen]={i:b.querySelector('.ico').textContent,l:b.lastChild.textContent.trim()});
-const ROLES={emp:{n:'Сотрудник',s:['dashboard','create','requests','notifications','profile']},exe:{n:'Исполнитель',s:['inbox','executor','notifications','profile']},mgr:{n:'Руководитель',s:['manager','departments','orgStructure','workload','ai','reports','notifications','profile']}};
-function setRole(r){const nav=$('sideNav');nav.innerHTML=ROLES[r].s.map(s=>`<button data-screen="${s}"><span class="ico">${meta[s].i}</span>${meta[s].l}</button>`).join('');
- nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
- const mobile=$('mobileNav');mobile.innerHTML=ROLES[r].s.slice(0,5).map(s=>`<button data-screen="${s}">${meta[s].i}<br>${meta[s].l}</button>`).join('');
- mobile.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
- document.querySelector('.user small').textContent=ROLES[r].n+' · Демо-режим';const N={emp:['Иван Иванов','ИИ'],exe:['Петров С.А.','ПС'],mgr:['Сидорова Е.В.','СЕ']}[r];document.querySelector('.user .avatar').textContent=N[1];document.querySelector('.user small').previousSibling.textContent=N[0];showScreen(ROLES[r].s[0])}
+const ROLES={emp:{n:'Заявитель',s:['dashboard','create','requests','notifications','profile']},exe:{n:'Исполнитель',s:['inbox','executor','notifications','profile']},mgr:{n:'Руководитель',s:['manager','managerAssistantScreen','departments','orgStructure','workload','ai','reports','notifications','profile']}};
+function setRole(r){const roleSelector=$('roleSel');if(roleSelector)roleSelector.value=r;const nav=$('sideNav');nav.innerHTML=ROLES[r].s.map(s=>`<button data-screen="${s}"><span class="ico">${meta[s].i}</span>${meta[s].l}</button>`).join('');
+ nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.dataset.screen==='managerAssistantScreen'?window.openManagerAssistant():showScreen(b.dataset.screen)));
+ const mobile=$('mobileNav');mobile.innerHTML=ROLES[r].s.slice(0,5).map(s=>`<button data-screen="${s}">${meta[s].i}<br>${s==='managerAssistantScreen'?'Помощник':meta[s].l}</button>`).join('');
+ mobile.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.dataset.screen==='managerAssistantScreen'?window.openManagerAssistant():showScreen(b.dataset.screen)));
+ document.querySelector('.user small').textContent=ROLES[r].n+' · Демо-режим';const N={emp:['Иван Иванов','ИИ'],exe:['Демо Алексей Ветров','АВ'],mgr:['Сидорова Е.В.','СЕ']}[r];document.querySelector('.user .avatar').textContent=N[1];document.querySelector('.user small').previousSibling.textContent=N[0];showScreen(ROLES[r].s[0])}
 window.setDemoRole=setRole;
 document.querySelector('.user').style.marginTop='0';
-document.querySelector('.user').insertAdjacentHTML('beforebegin','<div style="margin-top:auto;padding:0 6px 14px"><label style="font-size:11px;color:#bfc3e8;display:block;margin-bottom:6px">Роль в демо</label><select id="roleSel" style="width:100%;padding:10px;border-radius:11px;border:1px solid #414574;background:#2c3068;color:#fff"><option value="emp">Сотрудник</option><option value="exe">Исполнитель</option><option value="mgr">Руководитель</option></select></div>');
+document.querySelector('.user').insertAdjacentHTML('beforebegin','<div style="margin-top:auto;padding:0 6px 14px"><label for="roleSel" style="font-size:11px;color:#bfc3e8;display:block;margin-bottom:6px">Кабинет</label><select id="roleSel" style="width:100%;padding:10px;border-radius:11px;border:1px solid #414574;background:#2c3068;color:#fff"><option value="emp">Заявитель</option><option value="exe">Исполнитель</option><option value="mgr">Руководитель</option></select><p id="roleContext" style="font-size:11px;line-height:1.4;color:#bfc3e8;margin:6px 2px 0">Заявки могут подавать студенты, сотрудники и гости.</p></div>');
 $('roleSel').onchange=e=>setRole(e.target.value);
 setRole('emp');
 })();
 </script>
-<script src="api-integration.js"></script>
+<script src="api-integration.js?v=dashboard-sync-15"></script>
 <script>
 window.refreshServerTickets=async function(){if(!window.RouteDeskAPI||!RouteDeskAPI.isConnected())return false;const tickets=await RouteDeskAPI.getTickets();if(!Array.isArray(tickets)){document.getElementById('apiConnectionStatus').textContent=RouteDeskAPI.getLastError()||'Не удалось загрузить заявки из backend.';return false}
  const statuses={new:'Новая',assigned:'Назначена',in_progress:'В работе',resolved:'Решена'},priorities={low:'Низкий',normal:'Средний',high:'Высокий',urgent:'Срочный'},table=document.getElementById('requestsTable');
- table.innerHTML=tickets.map(ticket=>`<tr><td>#${Number(ticket.id)}</td><td>${escapeHtml(ticket.description)}</td><td>${escapeHtml(ticket.category)}</td><td>${escapeHtml(statuses[ticket.status]||ticket.status)}</td><td>${escapeHtml(priorities[ticket.priority]||ticket.priority)}</td><td>${new Date(ticket.created_at).toLocaleDateString('ru-RU')}</td></tr>`).join('')||'<tr><td colspan="6">Заявок пока нет</td></tr>';return true};
+ table.innerHTML=tickets.map(ticket=>`<tr><td>#${Number(ticket.id)}</td><td>${escapeHtml(ticket.description)}</td><td>${escapeHtml(ticket.service_type||serviceTypeFor(ticket.category,ticket.description))}</td><td>${escapeHtml(statuses[ticket.status]||ticket.status)}</td><td>${escapeHtml(priorities[ticket.priority]||ticket.priority)}</td><td>${new Date(ticket.created_at).toLocaleDateString('ru-RU')}</td></tr>`).join('')||'<tr><td colspan="6">Заявок пока нет</td></tr>';return true};
 window.refreshServerNotifications=async function(){if(!window.RouteDeskAPI||!RouteDeskAPI.isConnected())return false;const notifications=await RouteDeskAPI.getNotifications();if(!Array.isArray(notifications)){toast(RouteDeskAPI.getLastError()||'Не удалось загрузить уведомления.');return false}
  const screen=document.getElementById('notifications');screen.innerHTML=`<div class="card"><div class="row"><h3>Уведомления</h3><span class="pill">${notifications.filter(item=>!item.read_at).length} непрочитанных</span></div>${notifications.map(item=>`<div class="ticket"><div class="ticket-icon">♧</div><div style="flex:1"><b>${escapeHtml(item.message)}</b><p>${new Date(item.created_at).toLocaleString('ru-RU')}</p></div>${item.read_at?'':`<button class="ghost" onclick="markServerNotificationRead(${Number(item.id)})">Прочитано</button>`}</div>`).join('')||'<p class="muted">Новых уведомлений нет.</p>'}</div>`;return true};
 window.markServerNotificationRead=async function(id){const result=await RouteDeskAPI.markNotificationRead(id);if(!result){toast(RouteDeskAPI.getLastError()||'Не удалось обновить уведомление.');return}await refreshServerNotifications()};
 window.connectBackend=async function(){const status=document.getElementById('apiConnectionStatus');status.textContent='Подключение и проверка учётной записи…';const connected=await RouteDeskAPI.login(document.getElementById('apiEmail').value.trim(),document.getElementById('apiPassword').value);if(!connected){status.textContent=RouteDeskAPI.getLastError()||'Не удалось войти в backend.';return}
- const user=RouteDeskAPI.getCurrentUser();status.textContent=`Подключено к backend · ${user?.full_name||'пользователь'} · роль: ${user?.role||'не определена'}`;await refreshServerTickets();await refreshServerNotifications();toast('Подключение к серверу активно')};
-window.disconnectBackend=function(){RouteDeskAPI.logout();setDemoRole('emp');document.getElementById('apiConnectionStatus').textContent='Вы вышли из backend. Новые заявки сохраняются только в демо-режиме.';toast('Выполнен выход из системы')};
+ const user=RouteDeskAPI.getCurrentUser();status.textContent=`Подключено к backend · ${user?.full_name||'пользователь'} · роль: ${user?.role||'не определена'}`;await refreshServerTickets();await refreshServerNotifications();await window.loadQuickActions?.();toast('Подключение к серверу активно')};
+window.disconnectBackend=function(){RouteDeskAPI.logout();window.clearQuickActions?.();setDemoRole('emp');document.getElementById('apiConnectionStatus').textContent='Вы вышли из backend. Новые заявки сохраняются только в демо-режиме.';void window.loadQuickActions?.();toast('Выполнен выход из системы')};
 const localSubmitTicket=window.submitTicket;
-window.submitTicket=async function(){if(!RouteDeskAPI.isConnected()){localSubmitTicket();return}
+window.submitTicket=async function(){if(!RouteDeskAPI.isConnected()){await localSubmitTicket();return}
  const description=document.getElementById('description').value.trim(),category=document.getElementById('confirmCategory').value,displayedPriority=document.getElementById('predPriority').textContent;
  if(!category){toast('Выберите подразделение вручную');return}
- const priorityByLabel={'Низкий':'low','Средний':'normal','Высокий':'high','Срочный':'urgent'},priority=priorityByLabel[displayedPriority]||'normal';
- const ticket=await RouteDeskAPI.createTicket(description,priority,true,category);if(!ticket){toast(RouteDeskAPI.getLastError()||'Backend не сохранил заявку. Проверьте подключение и права доступа.');return}
- document.getElementById('description').value='';document.getElementById('category').selectedIndex=0;document.getElementById('priority').selectedIndex=0;document.getElementById('analysisResult').style.display='none';await refreshServerTickets();localShowScreen('requests');const rec=ticket.recommended_assignee;toast(rec?`Заявка №${ticket.id} сохранена. Рекомендуется ${rec.executor}; назначение подтвердит руководитель.`:`Заявка №${ticket.id} сохранена в backend`)};
+ const priorityByLabel={'Низкий':'low','Средний':'normal','Высокий':'high','Срочный':'urgent'},priority=document.getElementById('urgentRequest').checked?'urgent':priorityByLabel[displayedPriority]||'normal';
+ const ticket=await RouteDeskAPI.createTicket(description,priority,false,category,{source:'ai_classified'});if(!ticket){toast(RouteDeskAPI.getLastError()||'Backend не сохранил заявку. Проверьте подключение и права доступа.');return}
+ document.getElementById('description').value='';document.getElementById('category').value='Автоматически';document.getElementById('priority').value='Средний';document.getElementById('urgentRequest').checked=false;document.getElementById('analysisResult').style.display='none';await refreshServerTickets();document.getElementById('createStatus').innerHTML=`<div class="result"><b>Заявка №${Number(ticket.id)} создана</b><p class="small muted">Направлена в ${escapeHtml(ticket.department||'подразделение')}.</p><button class="ghost" type="button" onclick="resetCreateRequest()">Создать ещё</button></div>`;localStorage.setItem('routedesk_last_request',description)};
 const localShowScreen=window.showScreen;
 window.showScreen=function(id){localShowScreen(id);if(!RouteDeskAPI.isConnected())return;if(id==='requests')void refreshServerTickets();if(id==='notifications')void refreshServerNotifications()};
 </script>
-<script src="routedesk-live-analytics.js"></script>
+<script>
+(function(){
+ const state={actions:[],selected:null,detail:null,references:{},localMode:false};
+ const LOCAL_ACTIONS_CACHE_KEY='routedesk_quick_actions_v1';
+ const fieldLabels={location:'Место',device_id:'Инвентарный номер устройства',deadline:'Желаемый срок',item_type:'Тип мебели',certificate_type:'Вид справки',purpose:'Назначение справки',person_full_name:'ФИО посетителя',access_period:'Период доступа',visit_purpose:'Цель посещения',question_type:'Тема вопроса',period:'Период начисления'};
+ const priorityLabels={low:'Низкий',normal:'Средний',high:'Высокий',urgent:'Срочный'};
+ const icons={
+  printer:'<svg viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/><path d="M17 11h.01"/></svg>',
+  chair:'<svg viewBox="0 0 24 24"><path d="M8 4h8v8H8z"/><path d="M6 12v4h12v-4"/><path d="M8 16v4m8-4v4"/></svg>',
+  document:'<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6m-6 4h6"/></svg>',
+  key:'<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9m-3 0v3m-3-3v2"/></svg>',
+  money:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 9c.7-1 1.7-1.5 3-1.5 1.7 0 2.8.8 2.8 2s-1.1 1.7-2.8 2-2.8.8-2.8 2 1.1 2 2.8 2c1.3 0 2.3-.5 3-1.5M10 6v12"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>'
+ };
+ const visibleActionLimit=6;
+ const status=document.getElementById('quickActionsStatus');
+ const buttons=document.getElementById('quickActionButtons');
+ const fields=document.getElementById('quickActionFields');
+ const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ const titleFor=key=>fieldLabels[key]||key.replaceAll('_',' ');
+ async function loadLocalActions(){
+  const cached=(()=>{try{const value=JSON.parse(localStorage.getItem(LOCAL_ACTIONS_CACHE_KEY)||'null');return Array.isArray(value)?value:null}catch(error){console.warn('Локальный кэш быстрых шаблонов повреждён:',error);return null}})();
+  try{
+   const url=new URL('backend/app/data/quick_actions.json',document.baseURI);
+   const response=await fetch(url);
+   if(!response.ok)throw new Error(`Не удалось загрузить локальные шаблоны (HTTP ${response.status}).`);
+   const config=await response.json();
+   if(!Array.isArray(config.actions)||!config.actions.every(action=>typeof action?.id==='string'&&typeof action?.title==='string'&&action.template)){
+    throw new Error('Файл локальных шаблонов имеет неверный формат.');
+   }
+   localStorage.setItem(LOCAL_ACTIONS_CACHE_KEY,JSON.stringify(config.actions));
+   return config.actions;
+  }catch(error){
+   if(cached)return cached;
+   throw error;
+  }
+ }
+ function setStatus(message,isError=false){
+  if(!status)return;
+  status.textContent=message;
+  status.classList.toggle('negative',isError);
+ }
+ function renderActions(){
+  const renderButton=action=>`<button type="button" class="quick-action-button" data-quick-action="${escape(action.id)}" aria-pressed="${state.selected?.id===action.id}"><span class="quick-action-icon" aria-hidden="true">${icons[action.icon]||icons.edit}</span><span class="quick-action-title">${escape(action.title)}</span></button>`;
+  const preferredOrder=['printer_issue','furniture_issue','certificate_request','access_pass','dorm_issue','salary_question','personnel_request','other'];
+  const ordered=state.actions.slice().sort((a,b)=>preferredOrder.indexOf(a.id)-preferredOrder.indexOf(b.id));
+  const visible=ordered.slice(0,visibleActionLimit);
+  buttons.innerHTML=visible.map(renderButton).join('');
+  if(ordered.length>visibleActionLimit){
+   buttons.insertAdjacentHTML('beforeend',`<details class="quick-more"><summary>Ещё варианты</summary>${ordered.slice(visibleActionLimit).map(renderButton).join('')}</details>`);
+  }
+  buttons.querySelectorAll('[data-quick-action]').forEach(button=>button.addEventListener('click',()=>selectAction(button.dataset.quickAction)));
+ }
+ window.loadQuickActions=async function(){
+  if(!RouteDeskAPI?.isConnected()){
+   state.localMode=true;
+   try{
+    state.actions=await loadLocalActions();
+    state.selected=null;state.detail=null;state.references={};renderActions();
+    setStatus(`${state.actions.length} шаблонов · демо-режим, без отправки на сервер`);
+   }catch(error){
+    state.actions=[];state.selected=null;state.detail=null;state.references={};renderActions();
+    console.error('Локальные быстрые шаблоны недоступны:',error);
+    setStatus(error.message||'Не удалось загрузить локальные шаблоны.',true);
+   }
+   return;
+  }
+  state.localMode=false;
+  setStatus('Загружаю шаблоны…');
+  const result=await RouteDeskAPI.getQuickActions();
+  if(!result||!Array.isArray(result.actions)){
+   const apiError=RouteDeskAPI.getLastError?.()||'Сервис быстрых действий временно недоступен.';
+   try{
+    state.actions=await loadLocalActions();state.selected=null;state.detail=null;state.references={};renderActions();
+    setStatus(`${apiError} Доступны локальные шаблоны; отправка на сервер может быть недоступна.`,true);
+   }catch(error){
+    state.actions=[];renderActions();setStatus(`${apiError} ${error.message||'Локальные шаблоны недоступны.'}`,true);
+   }
+   return;
+  }
+  state.actions=result.actions;
+  renderActions();
+  setStatus(`${state.actions.length} готовых сценариев`);
+ };
+ window.clearQuickActions=function(){
+  state.actions=[];state.selected=null;state.detail=null;state.references={};state.localMode=false;
+  buttons.innerHTML='';fields.innerHTML='';fields.hidden=true;
+  document.getElementById('analysisResult').style.display='none';
+  document.getElementById('analyzeRequestButton').textContent='✧ Проанализировать с помощью AI';
+  setStatus('Войдите в систему, чтобы загрузить шаблоны');
+ };
+ window.resetQuickActionSelection=function(){
+  state.selected=null;state.detail=null;state.references={};
+  fields.innerHTML='';fields.hidden=true;renderActions();
+  setStatus(state.localMode?'Демо-шаблоны · заявка сохранится только в этом браузере':'Выберите быстрый шаблон');
+ };
+ async function loadReferences(detail){
+  const sources=[...new Set(Object.values(detail.dictionaries||{}).map(item=>item.source).filter(Boolean))];
+  const results=await Promise.all(sources.map(async source=>{
+   const type=source.split('/').filter(Boolean).pop();
+   return [type,await RouteDeskAPI.getReference(type)];
+  }));
+  state.references=Object.fromEntries(results.map(([type,result])=>[type,result?.items||[]]));
+ }
+ function fieldMarkup(key,required,definition){
+  const label=titleFor(key),placeholder=definition?.placeholder||label;
+  const source=definition?.source?.split('/').filter(Boolean).pop();
+  const options=source?state.references[source]:null;
+  const hasOptions=Array.isArray(options)&&options.length>0;
+  const type=hasOptions?'select':definition?.type==='date'?'date':definition?.type==='textarea'?'textarea':'text';
+  let input;
+  if(type==='select'){
+   input=`<select id="quickField_${escape(key)}" data-quick-field="${escape(key)}" ${required?'required':''}><option value="">${escape(placeholder)}</option>${options.map(item=>{const value=key==='location'?item.name:(item.inventory_number||item.id);const display=[item.name,item.building,item.room_number?`каб. ${item.room_number}`:''].filter(Boolean).join(' · ');return `<option value="${escape(value)}">${escape(display)}</option>`}).join('')}</select>`;
+  }else if(type==='textarea'){
+   input=`<textarea id="quickField_${escape(key)}" data-quick-field="${escape(key)}" placeholder="${escape(placeholder)}" ${required?'required':''}></textarea>`;
+  }else{
+   input=`<input id="quickField_${escape(key)}" data-quick-field="${escape(key)}" type="${type}" placeholder="${escape(placeholder)}" ${required?'required':''}>`;
+  }
+  return `<div class="field"><label for="quickField_${escape(key)}">${escape(label)}${required?' *':' (необязательно)'}</label>${input}${key==='location'&&!hasOptions?'<span class="field-hint">Справочник мест пуст — укажите место вручную.</span>':''}${key==='device_id'&&!hasOptions?'<span class="field-hint">Справочник устройств пуст — введите инвентарный номер, если он известен.</span>':''}</div>`;
+ }
+ function renderFields(detail){
+  const required=detail.template?.required_fields||[];
+  const optional=detail.template?.optional_fields||[];
+  fields.innerHTML=[...required.map(key=>fieldMarkup(key,true,detail.dictionaries?.[key])),...optional.map(key=>fieldMarkup(key,false,detail.dictionaries?.[key]))].join('');
+  fields.hidden=fields.childElementCount===0;
+ }
+ function updatePreview(detail){
+  window.clearRequestClassification?.();
+  document.getElementById('createStatus').textContent='';
+  document.getElementById('routeChoices').hidden=true;
+  document.getElementById('routeChoices').innerHTML='';
+   const category=detail.category||'';
+   const priority=detail.id==='other'?'auto':detail.default_priority||'normal';
+   const priorityLabel=priority==='auto'?'Определить автоматически':priorityLabels[priority]||priorityLabels.normal;
+  document.getElementById('priority').value=priorityLabel;
+  document.getElementById('urgentRequest').checked=priority==='urgent';
+  document.getElementById('confirmCategoryField').hidden=true;
+  document.getElementById('manualRouteField').hidden=true;
+  document.getElementById('predCategory').textContent=category?serviceTypeFor(category,document.getElementById('description').value):'Будет предложена AI';
+  document.getElementById('predDept').textContent=detail.department_name||'Определится после классификации';
+  document.getElementById('predConfidence').textContent=detail.ai_override?'Ожидает AI':'По шаблону';
+  document.getElementById('predConfidence').previousElementSibling.textContent='Источник категории';
+  document.getElementById('predPriority').textContent=priorityLabel;
+  document.getElementById('reasonText').textContent=detail.ai_override
+   ?'AI автоматически предложит предварительный маршрут. Если уверенность низкая, заявку всё равно можно отправить.'
+   :`Категория и подразделение заданы шаблоном. Срок обработки по шаблону: ${detail.template?.sla_hours??'не задан'} ч. Проверьте данные и отправьте заявку.`;
+  document.getElementById('confirmCategory').value=category;
+  window.updateRouteDeskCard?.(category,detail.department_name,detail);
+  document.getElementById('analysisResult').style.display='block';
+ }
+ async function selectAction(actionId){
+  setStatus('Загружаю шаблон и справочники…');
+  const previousDescription=document.getElementById('description').value;
+  const detail=RouteDeskAPI.isConnected()
+   ?await RouteDeskAPI.getQuickAction(actionId)
+   :state.actions.find(action=>action.id===actionId);
+  if(!detail){
+   setStatus(RouteDeskAPI.getLastError?.()||'Не удалось загрузить шаблон.',true);
+   toast('Сервис временно недоступен. Можно создать заявку обычным текстом.');
+   return;
+  }
+  state.selected=state.actions.find(action=>action.id===actionId)||{id:actionId,title:actionId};
+  state.detail=detail;
+  window.clearRequestClassification?.();
+  document.getElementById('createStatus').textContent='';
+  document.getElementById('routeChoices').hidden=true;
+  document.getElementById('routeChoices').innerHTML='';
+  document.getElementById('confirmCategoryField').hidden=true;
+  document.getElementById('manualRouteField').hidden=true;
+  if(RouteDeskAPI.isConnected())await loadReferences(detail);
+  else state.references={};
+  renderActions();
+  renderFields(detail);
+  document.getElementById('description').value=detail.template?.text_prefix||(detail.id==='other'?previousDescription:'');
+  document.getElementById('category').value=detail.category||'Автоматически';
+  document.getElementById('priority').value=detail.id==='other'?'Определить автоматически':priorityLabels[detail.default_priority]||priorityLabels.normal;
+  document.getElementById('urgentRequest').checked=detail.default_priority==='urgent';
+  document.getElementById('analyzeRequestButton').textContent=detail.ai_override?'✧ Проанализировать с помощью AI':'↻ Обновить предпросмотр шаблона';
+  setStatus(`Выбран шаблон «${state.selected.title}»`);
+  if(detail.ai_override){
+   document.getElementById('analysisResult').style.display='none';
+   if((detail.template?.required_fields||[]).length){
+    document.getElementById('createStatus').textContent='Заполните обязательные поля — после этого RouteDesk начнёт анализ.';
+   }
+   window.scheduleRequestAnalysis?.();
+  }else{
+   updatePreview(detail);
+  }
+ }
+ document.getElementById('category').addEventListener('change',event=>{
+  if(!state.detail||state.detail.ai_override)return;
+  document.getElementById('confirmCategory').value=event.target.value==='Автоматически'?'':event.target.value;
+ });
+ document.getElementById('confirmCategory').addEventListener('change',event=>{
+  if(state.detail&&!state.detail.ai_override)document.getElementById('category').value=event.target.value||'Автоматически';
+ });
+ const originalAnalyze=window.analyzeRequest;
+ window.analyzeRequest=async function(){
+  if(state.detail&&!state.detail.ai_override){
+   updatePreview(state.detail);
+   toast('Шаблон заполнен. Проверьте обязательные поля.');
+   return;
+  }
+  return originalAnalyze();
+ };
+ const originalSubmit=window.submitTicket;
+ window.submitTicket=async function(){
+  if(!state.detail)return originalSubmit();
+  const missing=[...(state.detail.template?.required_fields||[])].filter(key=>!document.querySelector(`[data-quick-field="${CSS.escape(key)}"]`)?.value.trim());
+  if(missing.length){
+   toast(`Заполните обязательные поля: ${missing.map(titleFor).join(', ')}`);
+   document.querySelector(`[data-quick-field="${CSS.escape(missing[0])}"]`)?.focus();
+   return;
+  }
+  let category=document.getElementById('confirmCategory').value||null;
+  if(!category&&state.detail.ai_override){
+   const description=document.getElementById('description').value.trim();
+   if(description.length<5){toast('Опишите запрос — RouteDesk предложит маршрут автоматически.');document.getElementById('description').focus();return}
+   await window.analyzeRequest();
+   category=document.getElementById('confirmCategory').value||null;
+  }
+  if(!category){
+   toast('Выберите категорию для маршрутизации заявки.');
+   return;
+  }
+  const values=[...fields.querySelectorAll('[data-quick-field]')].map(input=>({
+   key:input.dataset.quickField,
+   value:input.value.trim(),
+   display:input.tagName==='SELECT'?input.options[input.selectedIndex]?.textContent:input.value.trim()
+  })).filter(item=>item.value);
+  const prefix=document.getElementById('description').value.trim();
+  const colleague=document.getElementById('colleagueName').value.trim();
+  const description=[prefix,...values.map(item=>`${titleFor(item.key)}: ${item.display}`),colleague?`Заявка для коллеги: ${colleague}`:''].filter(Boolean).join('\n');
+  if(description.length<5){toast('Добавьте описание заявки');return}
+  const initialCategory=state.detail.category;
+  const source=state.detail.ai_override?'ai_classified':category!==initialCategory?'quick_action_modified':'quick_action';
+  const selectedPriority=document.getElementById('priority').value;
+  const priorityByLabel={'Низкий':'low','Средний':'normal','Высокий':'high','Срочный':'urgent'};
+  const priorityLabel=selectedPriority==='Определить автоматически'?window.detectRequestPriority(description):selectedPriority;
+  const priority=document.getElementById('urgentRequest').checked?'urgent':priorityByLabel[priorityLabel]||'normal';
+  const location=values.find(item=>item.key==='location')?.display||null;
+  const deviceId=values.find(item=>item.key==='device_id')?.value||null;
+  const button=document.getElementById('submitRequestButton');
+  if(button){button.disabled=true;button.textContent='Отправляю…'}
+  setStatus('Отправка заявки…');
+  try{
+   if(!RouteDeskAPI.isConnected()){
+    document.getElementById('description').value=description;
+    document.getElementById('category').value=category;
+    document.getElementById('confirmCategory').value=category;
+    document.getElementById('priority').value=priorityLabels[priority]||'Средний';
+    window.setPendingClassification?.(description,category,null,priorityLabels[priority]||'Средний');
+    await originalSubmit();
+    state.selected=null;state.detail=null;state.references={};
+    fields.innerHTML='';fields.hidden=true;renderActions();
+    setStatus('Демо-режим: заявка сохранена только в этом браузере');
+    localStorage.setItem('routedesk_last_request',prefix);
+    return;
+   }
+   const ticket=await RouteDeskAPI.createTicket(description,priority,false,category,{
+    source,quick_action_id:state.detail.id,sla_hours:state.detail.template?.sla_hours,
+    location,device_id:deviceId
+   });
+   if(!ticket){
+    const message=RouteDeskAPI.getLastError?.()||'Не удалось отправить заявку. Проверьте подключение и повторите.';
+    setStatus(message,true);toast(message);
+    return;
+   }
+   state.selected=null;state.detail=null;state.references={};
+   document.getElementById('description').value='';
+   document.getElementById('category').value='Автоматически';
+   document.getElementById('priority').value='Определить автоматически';
+   document.getElementById('urgentRequest').checked=false;
+   fields.innerHTML='';fields.hidden=true;
+   document.getElementById('analysisResult').style.display='none';
+   window.clearRequestClassification?.();
+   renderActions();
+   await refreshServerTickets();
+   localStorage.setItem('routedesk_last_request',prefix);
+   const createStatus=document.getElementById('createStatus');
+   createStatus.innerHTML=`<div class="result"><b>Заявка №${Number(ticket.id)} создана</b><p class="small muted">Направлена в ${escape(ticket.department||'подразделение')}. Номер можно посмотреть в разделе «Мои заявки».</p><button class="ghost" type="button" id="createAnotherRequest">Создать ещё</button></div>`;
+   document.getElementById('createAnotherRequest').addEventListener('click',()=>window.resetCreateRequest?.());
+   setStatus(`Заявка №${ticket.id} создана и отправлена на сервер`);
+   toast(`Заявка №${ticket.id} создана.`);
+  }finally{
+   if(button){button.disabled=false;button.textContent='Отправить'}
+  }
+ };
+})();
+</script>
+<script src="routedesk-live-analytics.js?v=dashboard-sync-15"></script>
 <template id="disabled-api-integration">
 <script>
 // === ИНТЕГРАЦИЯ ВАШЕГО ПРОТОТИПА С API ===
@@ -449,10 +991,10 @@ window.analyzeRequest = async function() {
             ? window.detectRequestPriority(d)
             : document.getElementById('priority').value;
         window.setPendingClassification?.(d, selectedCategory, null, priority);
-        document.getElementById('predCategory').textContent = selectedCategory;
+        document.getElementById('predCategory').textContent = serviceTypeFor(selectedCategory, d);
         document.getElementById('predConfidence').textContent = 'выбрано вручную';
         document.getElementById('predPriority').textContent = priority;
-        document.getElementById('reasonText').textContent = 'Категория выбрана пользователем.';
+        document.getElementById('reasonText').textContent = `Направление: ${serviceTypeFor(selectedCategory, d)}; подразделение выбрано пользователем: ${selectedCategory}.`;
         toast('Категория выбрана вручную');
         return;
     }
@@ -466,14 +1008,17 @@ window.analyzeRequest = async function() {
                 : document.getElementById('priority').value;
             const categoryIsKnown = ['IT', 'АХО', 'Кадры', 'Бухгалтерия', 'Учебный отдел'].includes(result.category);
             window.setPendingClassification?.(d, categoryIsKnown ? result.category : null, Math.round(result.confidence * 100), priority);
-            document.getElementById('predCategory').textContent = categoryIsKnown ? result.category : 'Не определено';
+            document.getElementById('predCategory').textContent = categoryIsKnown
+                ? serviceTypeFor(result.category, d, result.service_type)
+                : 'Не определено';
             document.getElementById('predDept').textContent = result.department || 'Нужен выбор вручную';
             document.getElementById('predConfidence').textContent = Math.round(result.confidence * 100) + '%';
             document.getElementById('predPriority').textContent = priority;
             document.getElementById('confirmCategory').value = categoryIsKnown ? result.category : '';
+            const serviceType = serviceTypeFor(result.category, d, result.service_type);
             document.getElementById('reasonText').textContent = result.needs_review
-                ? `Модель ${result.model_name} предложила «${result.category}» с низкой уверенностью. Проверьте результат или выберите категорию вручную.`
-                : `Модель ${result.model_name} определила категорию «${result.category}».`;
+                ? `Модель ${result.model_name} предложила направление «${serviceType}» (маршрут: ${result.category}) с низкой уверенностью. Проверьте результат или выберите подразделение вручную.`
+                : `Модель ${result.model_name} предложила направление «${serviceType}»; маршрут: ${result.category}.`;
             document.getElementById('analysisResult').style.display = 'block';
             toast(result.needs_review ? 'AI-анализ готов — проверьте категорию' : 'AI-анализ выполнен через API');
             return;
@@ -545,7 +1090,7 @@ async function refreshApiTickets() {
         const priority = apiPriority[t.priority] || t.priority;
         const statusClass = status === 'Решена' ? 'green' : status === 'Назначена' ? 'orange' : '';
         const priorityClass = priority === 'Высокий' || priority === 'Срочный' ? 'red' : priority === 'Низкий' ? 'green' : 'orange';
-        return `<tr><td>#${Number(t.id)}</td><td>${escapeApiHtml(t.description)}</td><td>${escapeApiHtml(t.category)}</td><td>${badge(statusClass, status)}</td><td>${badge(priorityClass, priority)}</td><td>${new Date(t.created_at).toLocaleDateString('ru-RU')}</td></tr>`;
+        return `<tr><td>#${Number(t.id)}</td><td>${escapeApiHtml(t.description)}</td><td>${escapeApiHtml(t.service_type || serviceTypeFor(t.category, t.description))}</td><td>${badge(statusClass, status)}</td><td>${badge(priorityClass, priority)}</td><td>${new Date(t.created_at).toLocaleDateString('ru-RU')}</td></tr>`;
     }).join('');
 }
 async function refreshApiInbox() {
@@ -564,7 +1109,7 @@ async function refreshApiInbox() {
             const levelClass = level === 'Высокий' || level === 'Срочный' ? 'red' : level === 'Низкий' ? 'green' : 'orange';
             return `<div class="card inbox-item"><div class="row"><b>№${Number(ticket.id)}</b>${badge(levelClass, level)}</div>
                 <h3 style="margin-top:12px">${escapeApiHtml(ticket.description)}</h3>
-                <p class="muted small">${escapeApiHtml(ticket.category)} · ${new Date(ticket.created_at).toLocaleDateString('ru-RU')}</p>
+                <p class="muted small">${escapeApiHtml(ticket.service_type || ticket.category)} · ${new Date(ticket.created_at).toLocaleDateString('ru-RU')}</p>
                 <div class="row"><button class="primary" onclick="acceptTicket(${Number(ticket.id)})">Принять в работу</button>
                 <button class="ghost" onclick="openApiReroute(${Number(ticket.id)})">Не мой отдел</button></div></div>`;
         }).join('') || '<div class="card muted">Нет заявок в этой очереди</div>'}</div>`;
@@ -671,7 +1216,7 @@ function renderApiTickets(tickets) {
             const priority = apiPriority[ticket.priority] || ticket.priority;
             const statusClass = status === 'Решена' ? 'green' : status === 'Назначена' ? 'orange' : '';
             const priorityClass = priority === 'Высокий' || priority === 'Срочный' ? 'red' : priority === 'Низкий' ? 'green' : 'orange';
-            return `<tr><td>#${Number(ticket.id)}</td><td>${escapeApiHtml(ticket.description)}</td><td>${escapeApiHtml(ticket.category)}</td><td><span class="pill ${statusClass}">${escapeApiHtml(status)}</span></td><td><span class="pill ${priorityClass}">${escapeApiHtml(priority)}</span></td><td>${new Date(ticket.created_at).toLocaleDateString('ru-RU')}</td></tr>`;
+            return `<tr><td>#${Number(ticket.id)}</td><td>${escapeApiHtml(ticket.description)}</td><td>${escapeApiHtml(ticket.service_type || ticket.category)}</td><td><span class="pill ${statusClass}">${escapeApiHtml(status)}</span></td><td><span class="pill ${priorityClass}">${escapeApiHtml(priority)}</span></td><td>${new Date(ticket.created_at).toLocaleDateString('ru-RU')}</td></tr>`;
         }).join('') || '<tr><td colspan="6" class="muted">Заявок пока нет</td></tr>';
     }
 
@@ -680,7 +1225,7 @@ function renderApiTickets(tickets) {
         recent.innerHTML = tickets.slice(0, 5).map(ticket => {
             const status = apiTicketStatus(ticket.status);
             const statusClass = status === 'Решена' ? 'green' : status === 'Назначена' ? 'orange' : '';
-            return `<div class="ticket"><div class="ticket-icon">▣</div><div style="flex:1"><b>${escapeApiHtml(ticket.description)}</b><p>№${Number(ticket.id)} · ${escapeApiHtml(ticket.category)} · ${new Date(ticket.created_at).toLocaleString('ru-RU')}</p></div><span class="pill ${statusClass}">${escapeApiHtml(status)}</span></div>`;
+            return `<div class="ticket"><div class="ticket-icon">▣</div><div style="flex:1"><b>${escapeApiHtml(ticket.description)}</b><p>№${Number(ticket.id)} · ${escapeApiHtml(ticket.service_type || ticket.category)} · ${new Date(ticket.created_at).toLocaleString('ru-RU')}</p></div><span class="pill ${statusClass}">${escapeApiHtml(status)}</span></div>`;
         }).join('') || '<p class="muted small">Заявок пока нет</p>';
     }
 }
@@ -803,7 +1348,7 @@ function renderApiWorkload(tickets, executors, currentUser) {
     panel.innerHTML = `<div class="card"><h3>Скоринг исполнителей</h3><p class="small muted">Эвристика по текущей нагрузке, закрытиям за 30 дней и времени решения; не вероятность качества.</p>
         ${workers.map(worker => `<div class="metric-line"><b>${escapeApiHtml(worker.executor)}</b><div class="barline"><i style="width:${worker.score}%"></i></div><em>${worker.score}/100</em></div><p class="small muted">${escapeApiHtml(worker.department||'Без подразделения')} · активных ${worker.active_tickets} · решено за 30 дней ${worker.completed_last_30_days}</p>`).join('')||'<p class="muted small">Нет исполнителей с ролью executor.</p>'}
         </div><div class="card"><h3>Подтверждение назначения</h3><p class="small muted">Руководитель подтверждает рекомендацию перед назначением исполнителя.</p>
-        ${queue.map(ticket => {const rec=ticket.recommended_assignee;return `<div class="ticket"><div style="flex:1"><b>№${Number(ticket.id)} · ${escapeApiHtml(ticket.category)}</b><p>${escapeApiHtml(ticket.description)}</p><p>${rec?`Рекомендация: ${escapeApiHtml(rec.executor)} · ${rec.score}/100 · активных ${rec.active_tickets}`:'Нет исполнителя в подразделении'}</p></div>${rec?`<button class="primary" onclick="confirmRecommendedAssignment(${Number(ticket.id)},${Number(rec.executor_id)})">Подтвердить</button>`:''}</div>`}).join('')||'<p class="muted small">Нет новых заявок для назначения.</p>'}
+        ${queue.map(ticket => {const rec=ticket.recommended_assignee;return `<div class="ticket"><div style="flex:1"><b>№${Number(ticket.id)} · ${escapeApiHtml(ticket.service_type || serviceTypeFor(ticket.category,ticket.description))}</b><p>${escapeApiHtml(ticket.description)}</p><p>${rec?`Рекомендация: ${escapeApiHtml(rec.executor)} · ${rec.score}/100 · активных ${rec.active_tickets}`:'Нет исполнителя в подразделении'}</p></div>${rec?`<button class="primary" onclick="confirmRecommendedAssignment(${Number(ticket.id)},${Number(rec.executor_id)})">Подтвердить</button>`:''}</div>`}).join('')||'<p class="muted small">Нет новых заявок для назначения.</p>'}
         </div>`;
 }
 window.confirmRecommendedAssignment = async function(ticketId, assigneeId) {
@@ -872,12 +1417,18 @@ window.refreshRouteDeskData = async function(manual = false) {
         renderApiWorkload(tickets, executors, currentUser);
         renderApiManager(overview, activity, departments);
         if (currentUser?.role === 'manager' && (!departments || !executors || !problems)) {
+            window.clearManagerAssistantData?.();
             setConnectionStatus('Частичные данные');
             document.getElementById('dataUpdatedAt').textContent = 'Не удалось обновить часть скоринга или аналитики повторных проблем.';
             if (manual) toast('Часть аналитики не загрузилась. Проверьте подключение и права.');
             return;
         }
-        if (currentUser?.role === 'manager') renderProblemInsights(problems);
+        if (currentUser?.role === 'manager') {
+            window.updateManagerAssistantData?.({ tickets, overview, activity, departments, executors, problems });
+            renderProblemInsights(problems);
+        } else {
+            window.clearManagerAssistantData?.();
+        }
         if (currentUser?.role === 'executor' && document.getElementById('inbox').classList.contains('active')) {
             await refreshApiInbox();
         }
@@ -940,6 +1491,729 @@ if (RouteDeskAPI.isConnected()) {
 }
 
 console.log('🔗 Интеграция прототипа с API активирована');
+</script>
 </template>
+<script>
+(function(){
+ const categoryDepartments={
+  IT:'Отдел технической поддержки',
+  АХО:'Административно-хозяйственный отдел',
+  Кадры:'Отдел кадров',
+  Бухгалтерия:'Бухгалтерия',
+  'Учебный отдел':'Учебное управление'
+ };
+ const categoryOwners={
+  IT:'Специалист технической поддержки',
+  АХО:'Специалист административно-хозяйственной службы',
+  Кадры:'Специалист отдела кадров',
+  Бухгалтерия:'Специалист бухгалтерии',
+  'Учебный отдел':'Специалист учебного управления'
+ };
+ const checklists={
+  IT:['Укажите кабинет и инвентарный номер устройства, если известны.'],
+  АХО:['Укажите корпус и помещение, кратко опишите проблему.'],
+  Кадры:['Уточните тип кадровой услуги и цель обращения.'],
+  Бухгалтерия:['Укажите расчётный период и суть вопроса. Не прикладывайте паспортные данные.'],
+  'Учебный отдел':['Укажите группу или дисциплину, если это важно для обращения.']
+ };
+ const description=document.getElementById('description');
+ const category=document.getElementById('category');
+ const priority=document.getElementById('priority');
+ const status=document.getElementById('createStatus');
+ const routeChoices=document.getElementById('routeChoices');
+ let analysisTimer=null,lastAnalyzedSignature='';
+ window.cancelScheduledRequestAnalysis=function(){
+  if(analysisTimer)clearTimeout(analysisTimer);
+  analysisTimer=null;
+  lastAnalyzedSignature='';
+ };
+ window.lastRequestStatus=null;
+ window.lastRequestSignature='';
+ const getSignature=()=>{
+  const fields=[...document.querySelectorAll('#quickActionFields [data-quick-field]')]
+   .map(input=>`${input.dataset.quickField}: ${input.value.trim()}`).filter(Boolean);
+  return [description.value.trim(),...fields].filter(Boolean).join('\n');
+ };
+ window.updateRouteDeskCard=function(selectedCategory,department,detail){
+  const dept=department||categoryDepartments[selectedCategory]||'Выберите вариант маршрута';
+  document.getElementById('routeDestination').textContent=dept;
+  document.getElementById('serviceOwner').textContent=categoryOwners[selectedCategory]||'Ответственный специалист выбранного подразделения';
+  const checklist=detail?.checklist||checklists[selectedCategory]||[];
+  const wrap=document.getElementById('serviceChecklistWrap');
+  wrap.hidden=checklist.length===0;
+  document.getElementById('serviceChecklist').innerHTML=checklist.map(item=>`<li>${escapeHtml(String(item))}</li>`).join('');
+ };
+ const originalAnalyze=window.analyzeRequest;
+ window.analyzeRequest=async function(){
+  const result=await originalAnalyze();
+  lastAnalyzedSignature=getSignature();
+  window.lastRequestSignature=lastAnalyzedSignature;
+  return result;
+ };
+ window.scheduleRequestAnalysis=function(){
+  if(analysisTimer)clearTimeout(analysisTimer);
+  const text=getSignature();
+  if(text.trim().length<5){
+   status.textContent='';
+   document.getElementById('analysisResult').style.display='none';
+   return;
+  }
+  if(category.value!=='Автоматически')return;
+  const required=[...document.querySelectorAll('#quickActionFields [required]')];
+  if(required.some(input=>!input.value.trim())){
+   status.textContent='Заполните обязательные поля — после этого RouteDesk начнёт анализ.';
+   document.getElementById('analysisResult').style.display='none';
+   return;
+  }
+  status.textContent='RouteDesk анализирует запрос…';
+  analysisTimer=setTimeout(async()=>{
+   analysisTimer=null;
+   await window.analyzeRequest();
+   status.textContent='';
+  },600);
+ };
+ description.addEventListener('input',window.scheduleRequestAnalysis);
+ document.getElementById('quickActionFields').addEventListener('input',window.scheduleRequestAnalysis);
+ document.getElementById('quickActionFields').addEventListener('change',window.scheduleRequestAnalysis);
+ document.getElementById('editRoute').addEventListener('click',()=>{
+  const editor=document.getElementById('manualRouteField');
+  editor.hidden=!editor.hidden;
+  if(!editor.hidden){
+   category.value=document.getElementById('confirmCategory').value||'Автоматически';
+   category.focus();
+  }
+ });
+ category.addEventListener('change',()=>{
+  const chosen=category.value==='Автоматически'?'':category.value;
+  document.getElementById('confirmCategory').value=chosen;
+  routeChoices.hidden=true;
+  if(chosen){
+   window.updateRouteDeskCard(chosen,categoryDepartments[chosen]);
+   document.getElementById('resultTitle').textContent='Маршрут выбран вручную';
+   document.getElementById('analysisResult').style.display='block';
+  }else{
+   document.getElementById('routeDestination').textContent='Определяется по описанию';
+   window.scheduleRequestAnalysis();
+  }
+ });
+ document.getElementById('confirmCategory').addEventListener('change',event=>{
+  if(!event.target.value)return;
+  category.value=event.target.value;
+  document.getElementById('routeDestination').textContent=categoryDepartments[event.target.value];
+  window.updateRouteDeskCard(event.target.value,categoryDepartments[event.target.value]);
+ });
+ document.getElementById('urgentRequest').addEventListener('change',event=>{
+  priority.value=event.target.checked?'Срочный':'Средний';
+  document.getElementById('predPriority').textContent=event.target.checked?'Срочный':'Средний';
+ });
+ document.getElementById('description').addEventListener('keydown',event=>{
+  if(event.ctrlKey&&event.key==='Enter'){
+   event.preventDefault();
+   window.submitTicket();
+  }
+ });
+ const submitWithValidation=window.submitTicket;
+ window.submitTicket=async function(){
+  const text=description.value.trim();
+  if(text.length<5){toast('Опишите, пожалуйста, что нужно сделать.');description.focus();return}
+  if(window.lastRequestStatus==='off_topic'&&window.lastRequestSignature===getSignature()){
+   toast('Измените текст на описание рабочей проблемы или услуги.');
+   description.focus();
+   return;
+  }
+  const required=[...document.querySelectorAll('#quickActionFields [required]')];
+  const missing=required.find(input=>!input.value.trim());
+  if(missing){toast(`Заполните обязательное поле «${missing.closest('.field')?.querySelector('label')?.textContent||'обязательное поле'}».`);missing.focus();return}
+  if(category.value==='Автоматически'&&getSignature()!==lastAnalyzedSignature){
+   if(analysisTimer)clearTimeout(analysisTimer);
+   analysisTimer=null;
+   await window.analyzeRequest();
+  }
+  if(window.lastRequestStatus==='off_topic'&&window.lastRequestSignature===getSignature()){
+   toast('Измените текст на описание рабочей проблемы или услуги.');
+   description.focus();
+   return;
+  }
+  return submitWithValidation();
+ };
+ window.resetCreateRequest=function(){
+  window.clearRequestClassification?.();
+  window.resetQuickActionSelection?.();
+  description.value='';
+  category.value='Автоматически';
+  priority.value='Средний';
+  document.getElementById('colleagueName').value='';
+  document.getElementById('attachment').value='';
+  document.getElementById('fileName').textContent='Файл не выбран';
+  document.getElementById('confirmCategory').value='';
+  document.getElementById('urgentRequest').checked=false;
+  document.getElementById('analysisResult').style.display='none';
+  document.getElementById('confirmCategoryField').hidden=true;
+  document.getElementById('manualRouteField').hidden=true;
+  routeChoices.hidden=true;
+  routeChoices.innerHTML='';
+  document.getElementById('quickActionFields').innerHTML='';
+  document.getElementById('quickActionFields').hidden=true;
+  document.getElementById('createStatus').textContent='';
+  lastAnalyzedSignature='';
+  window.lastRequestStatus=null;
+  window.lastRequestSignature='';
+  window.showScreen('create');
+  description.focus();
+ };
+ const repeatButton=document.getElementById('repeatPrevious');
+ const previousRequest=localStorage.getItem('routedesk_last_request');
+ if(previousRequest)repeatButton.hidden=false;
+ repeatButton.addEventListener('click',()=>{
+  window.resetCreateRequest();
+  description.value=previousRequest;
+  window.scheduleRequestAnalysis();
+ });
+})();
+</script>
+<script>
+(() => {
+    function createDemoAssistantData() {
+        const now = Date.now();
+        const age = hours => new Date(now - hours * 3600000).toISOString();
+        const created = [1, 2, 2, 1, 3, 2, 3];
+        const resolved = [1, 1, 2, 2, 1, 2, 2];
+        const examples = [
+            { category: 'IT', description: 'Не работает проектор в аудитории 305' },
+            { category: 'АХО', description: 'Протекает кран на втором этаже' },
+            { category: 'Кадры', description: 'Нужна справка с места работы' },
+            { category: 'Бухгалтерия', description: 'Не возместили расходы за командировку' },
+            { category: 'Учебный отдел', description: 'Не отображается экзамен в расписании' },
+            { category: 'IT', description: 'Не подключается ноутбук к Wi-Fi' }
+        ];
+        const tickets = Array.from({ length: 48 }, (_, index) => {
+            const isOpen = index >= 37;
+            const isStalled = index === 37 || index === 38;
+            const updatedHours = isStalled ? (index === 37 ? 96 : 90)
+                : isOpen ? Math.max(1, 24 - (index - 39))
+                    : index % 12 + 1;
+            const createdHours = isOpen ? Math.max(updatedHours, 120 - (index - 37) * 5) : updatedHours + 24;
+            const status = !isOpen ? 'resolved' : index < 43 ? 'in_progress' : 'new';
+            const example = examples[index % examples.length];
+            return {
+                id: 8801 + index,
+                category: example.category,
+                description: example.description,
+                status,
+                priority: isOpen && index === 38 ? 'urgent'
+                    : isOpen && (index === 37 || index === 39) ? 'high' : 'normal',
+                assignee_id: isOpen && index >= 45 ? null : 31 + index % 5,
+                created_at: age(createdHours),
+                updated_at: age(updatedHours),
+                resolved_at: isOpen ? null : age(updatedHours)
+            };
+        });
+        return {
+            source: 'demo',
+            overview: {
+                total_tickets: 48,
+                open_tickets: 11,
+                resolved_tickets: 37,
+                reroute_events: 6
+            },
+            activity: created.map((count, index) => ({
+                date: new Date(now - (6 - index) * 86400000).toISOString().slice(0, 10),
+                created: count,
+                resolved: resolved[index]
+            })),
+            tickets,
+            departments: [
+                { department: 'IT-отдел', reroute_events: 3 },
+                { department: 'Административно-хозяйственный отдел', reroute_events: 2 },
+                { department: 'Отдел кадров', reroute_events: 1 },
+                { department: 'Бухгалтерия', reroute_events: 0 },
+                { department: 'Учебное управление', reroute_events: 0 }
+            ],
+            executors: [
+                { executor: 'Демо Алексей Ветров', active_tickets: 4 },
+                { executor: 'Демо Марина Ланская', active_tickets: 2 },
+                { executor: 'Демо Денис Светлов', active_tickets: 3 },
+                { executor: 'Демо Анна Озерова', active_tickets: 1 },
+                { executor: 'Демо Исполнитель', active_tickets: 2 }
+            ],
+            problems: {
+                period_days: 30,
+                sample_size: 48,
+                repeated_issues: [
+                    { category: 'IT', issue: 'Проблемы с проектором', location: 'Аудитория 305', tickets: 4, open_tickets: 2 },
+                    { category: 'АХО', issue: 'Протечки кранов', location: 'Корпус 2', tickets: 3, open_tickets: 1 },
+                    { category: 'Учебный отдел', issue: 'Ошибки в расписании', location: null, tickets: 3, open_tickets: 2 }
+                ]
+            }
+        };
+    }
+
+    let assistantData = createDemoAssistantData();
+    let activeQuestion = null;
+    const panel = document.createElement('section');
+    panel.id = 'managerAssistant';
+    panel.className = 'card manager-assistant';
+    panel.innerHTML = `
+        <div class="row manager-assistant-header">
+            <div>
+                <h3>ИИ-помощник руководителя</h3>
+                <p class="small muted">Короткие ответы по заявкам и аналитике. Нажмите тему, чтобы увидеть цифры и детализацию.</p>
+            </div>
+            <span class="pill orange">ДЕМО</span>
+        </div>
+        <div class="manager-assistant-questions">
+            <button type="button" data-manager-question="week">Итоги за неделю</button>
+            <button type="button" data-manager-question="stalled">Заявки без движения</button>
+            <button type="button" data-manager-question="reroutes">Перенаправления</button>
+            <button type="button" data-manager-question="repeats">Повторяющиеся проблемы</button>
+            <button type="button" data-manager-question="load">Нагрузка команды</button>
+            <button type="button" data-manager-question="urgent">Что требует внимания</button>
+        </div>
+        <div class="manager-assistant-chat">
+            <form class="manager-assistant-chat-form" id="managerAssistantChatForm">
+                <label for="managerAssistantQuestion">Или задайте вопрос своими словами</label>
+                <input id="managerAssistantQuestion" type="text" maxlength="500" required
+                    placeholder="Например: какие заявки давно не обновлялись?">
+                <button class="primary" type="submit">Спросить</button>
+            </form>
+            <p class="small muted">Задавайте вопрос обычными словами. Ответы строятся по данным текущего среза; примеры тем остаются доступны выше.</p>
+            <div class="manager-assistant-chat-log" id="managerAssistantConversation" role="log" aria-live="polite" aria-relevant="additions"></div>
+        </div>
+        <div class="manager-assistant-answer" id="managerAssistantAnswer" aria-live="polite">Выберите тему — здесь появится краткий вывод и поясняющая визуализация.</div>
+        <div class="manager-assistant-visualization" id="managerAssistantVisualization" aria-live="polite"></div>
+        <div class="manager-assistant-actions">
+            <button type="button" class="ghost" data-manager-assistant-action="show-tickets" hidden>Открыть реальные заявки</button>
+        </div>`;
+    const manager = document.getElementById('manager');
+    const managerQuestionShortcut = document.createElement('div');
+    managerQuestionShortcut.className = 'card manager-question-shortcut';
+    managerQuestionShortcut.innerHTML = `<div><h3>Спросите ИИ-помощника</h3>
+        <p class="small muted">Напишите вопрос обычными словами — помощник покажет ответ и данные по теме.</p></div>
+        <form class="manager-assistant-chat-form" id="managerOverviewQuestionForm">
+            <label for="managerOverviewQuestion">Ваш вопрос</label>
+            <input id="managerOverviewQuestion" type="text" maxlength="500" required
+                placeholder="Например: что сейчас дольше всего ждёт решения?">
+            <button class="primary" type="submit">Спросить</button>
+        </form>`;
+    manager?.prepend(managerQuestionShortcut);
+    managerQuestionShortcut.querySelector('form').addEventListener('submit', event => {
+        event.preventDefault();
+        const question = managerQuestionShortcut.querySelector('input').value.trim();
+        if (!question) return;
+        window.openManagerAssistant();
+        const chatInput = document.getElementById('managerAssistantQuestion');
+        const chatForm = document.getElementById('managerAssistantChatForm');
+        if (chatInput && chatForm) {
+            chatInput.value = question;
+            chatForm.requestSubmit();
+        }
+    });
+    const main = document.querySelector('.app > main');
+    const mobileNav = document.getElementById('mobileNav');
+    const assistantScreen = document.createElement('section');
+    assistantScreen.id = 'managerAssistantScreen';
+    assistantScreen.className = 'screen';
+    main.insertBefore(assistantScreen, mobileNav);
+    assistantScreen.append(panel);
+    const assistantTab = [...(manager?.querySelectorAll('.tabs button') || [])]
+        .find(button => button.textContent.trim() === 'AI');
+    if (assistantTab) {
+        assistantTab.textContent = 'ИИ-помощник';
+        assistantTab.onclick = () => window.openManagerAssistant();
+    }
+    renderDemoManagerOverview();
+    document.getElementById('roleSel')?.addEventListener('change', renderDemoManagerOverview);
+
+    const answer = document.getElementById('managerAssistantAnswer');
+    const visualization = document.getElementById('managerAssistantVisualization');
+    function setAnswer(text) {
+        if (answer) answer.textContent = text;
+    }
+
+    const conversation = document.getElementById('managerAssistantConversation');
+    function appendChatMessage(role, text) {
+        if (!conversation) return;
+        const message = document.createElement('div');
+        message.className = `manager-chat-message ${role}`;
+        const label = document.createElement('strong');
+        label.textContent = role === 'user' ? 'Вы' : 'RouteDesk';
+        const content = document.createElement('span');
+        content.textContent = text;
+        message.append(label, content);
+        conversation.append(message);
+        conversation.scrollTop = conversation.scrollHeight;
+    }
+
+    function resolveDemoQuestion(question) {
+        const normalized = question.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е');
+        const asksAboutIT = /(^|[^а-яa-z0-9])(?:ит|it)(?=$|[^а-яa-z0-9])|информационн\w*\s+технолог|техническ\w*\s+поддержк/.test(normalized);
+        const asksAboutDepartment = /отдел|подраздел|команд|расскаж|чем занимается|что делает/.test(normalized);
+        if (asksAboutIT && asksAboutDepartment) return 'department';
+        const terms = {
+            stalled: ['без движения', 'не обнов', 'завис', 'застр', 'давно', 'просроч'],
+            reroutes: ['перенаправ', 'переадрес', 'не туда', 'маршрут'],
+            repeats: ['повтор', 'часто', 'регуляр', 'повторяющ'],
+            load: ['нагруз', 'загруж', 'исполнител', 'без назначения', 'сотрудник'],
+            urgent: ['сроч', 'приоритет', 'внимани', 'критич'],
+            week: ['недел', '7 дней', 'итог', 'сводк', 'создано', 'решено']
+        };
+        const ranked = Object.entries(terms)
+            .map(([intent, candidates]) => [intent, candidates.filter(term => normalized.includes(term)).length])
+            .sort((left, right) => right[1] - left[1]);
+        return ranked[0]?.[1] > 0 && ranked[0][1] > (ranked[1]?.[1] || 0)
+            ? ranked[0][0]
+            : null;
+    }
+
+    async function askManagerAssistant(event) {
+        event.preventDefault();
+        const input = document.getElementById('managerAssistantQuestion');
+        const submit = event.currentTarget.querySelector('button[type="submit"]');
+        const question = input.value.trim();
+        if (!question) return;
+        appendChatMessage('user', question);
+        input.value = '';
+        if (!assistantData) {
+            appendChatMessage('assistant', 'Данные руководителя ещё загружаются. Попробуйте задать вопрос после обновления.');
+            return;
+        }
+
+        const backendManager = RouteDeskAPI?.isConnected()
+            && RouteDeskAPI.getCurrentUser()?.role === 'manager';
+        let intent;
+        let localLLMFailure = '';
+        if (backendManager) {
+            if (assistantData.source !== 'backend') {
+                appendChatMessage('assistant', 'Не удалось получить актуальные данные backend. Обновите данные и повторите вопрос.');
+                return;
+            }
+            if (submit) submit.disabled = true;
+            if (answer) answer.textContent = 'Локальная модель формирует ответ…';
+            try {
+                const generated = await RouteDeskAPI.askManagerAssistant(question);
+                if (generated?.answer) {
+                    setAnswer(generated.answer);
+                    if (visualization) {
+                        visualization.replaceChildren();
+                        const modelNote = document.createElement('p');
+                        modelNote.className = 'small muted';
+                        modelNote.textContent = `Ответ сформирован локальной моделью ${generated.model}.`;
+                        visualization.append(modelNote);
+                    }
+                    appendChatMessage('assistant', generated.answer);
+                    return;
+                }
+                localLLMFailure = RouteDeskAPI.getLastError?.()
+                    || 'Локальная LLM недоступна.';
+                const resolved = await RouteDeskAPI.resolveManagerAssistantIntent(question);
+                if (!resolved?.intent) {
+                    const errorMessage = `${localLLMFailure} ${RouteDeskAPI.getLastError?.() || 'Не удалось подготовить резервный ответ.'}`;
+                    setAnswer(errorMessage);
+                    appendChatMessage('assistant', errorMessage);
+                    return;
+                }
+                intent = resolved.intent;
+            } finally {
+                if (submit) submit.disabled = false;
+            }
+        } else {
+            intent = resolveDemoQuestion(question);
+        }
+
+        if (!intent) {
+            appendChatMessage('assistant', 'Не удалось уверенно определить тему. Спросите про недельную динамику, заявки без движения, перенаправления, повторяющиеся проблемы, нагрузку или срочные обращения.');
+            return;
+        }
+        answerQuestion(intent);
+        const fallbackAnswer = answer?.textContent || 'Для этой темы пока нет ответа.';
+        appendChatMessage('assistant', localLLMFailure
+            ? `${fallbackAnswer}\n\n${localLLMFailure} Показан ответ по структурированным данным.`
+            : fallbackAnswer);
+    }
+
+    document.getElementById('managerAssistantChatForm')
+        ?.addEventListener('submit', event => void askManagerAssistant(event));
+
+    function renderDemoManagerOverview() {
+        if (assistantData?.source !== 'demo' || RouteDeskAPI?.isConnected()
+            || document.getElementById('roleSel')?.value !== 'mgr') return;
+        const { overview, activity } = assistantData;
+        const [total, average, firstRoute, reroutes] = document.querySelectorAll('#manager .kpi strong');
+        const labels = document.querySelectorAll('#manager .kpi .small');
+        const resolvedPercent = overview.total_tickets
+            ? Math.round(overview.resolved_tickets / overview.total_tickets * 100)
+            : 0;
+        const rerouteRate = overview.reroute_events / Math.max(1, overview.total_tickets) * 100;
+        if (total) total.textContent = overview.total_tickets;
+        if (average) average.textContent = '—';
+        if (firstRoute) firstRoute.textContent = `${(100 - rerouteRate).toFixed(1)}%`;
+        if (reroutes) reroutes.textContent = `${rerouteRate.toFixed(1)}%`;
+        if (labels[0]) labels[0].textContent = 'Всего в этом срезе';
+        if (labels[1]) labels[1].textContent = 'Срок решения не рассчитан';
+        if (labels[2]) labels[2].textContent = 'Без перенаправления';
+        if (labels[3]) labels[3].textContent = 'Доля перенаправлений';
+
+        const overviewCards = document.querySelectorAll('#manager .grid.two > .card');
+        if (overviewCards[1]) {
+            overviewCards[1].innerHTML = `<h3>Состояние заявок</h3>
+                <div style="font-size:42px;font-weight:800;margin:12px 0;color:var(--green)">${resolvedPercent}%</div>
+                <div class="barline" style="height:12px"><i style="width:${resolvedPercent}%"></i></div>
+                <p class="small muted">${overview.resolved_tickets} из ${overview.total_tickets} решено. Сроки SLA в этом срезе не заданы.</p>
+                <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+                <div class="row"><span class="muted small">Открыто</span><b>${overview.open_tickets} заявок</b></div>`;
+        }
+
+        const chart = document.querySelector('#manager svg.chart');
+        if (chart) {
+            const left = 38, right = 580, top = 25, bottom = 185;
+            const max = Math.max(1, ...activity.flatMap(day => [Number(day.created) || 0, Number(day.resolved) || 0]));
+            const points = key => activity.map((day, index) => {
+                const x = left + (activity.length > 1 ? index * (right - left) / (activity.length - 1) : (right - left) / 2);
+                return `${x},${bottom - (Number(day[key]) || 0) / max * (bottom - top)}`;
+            }).join(' ');
+            chart.innerHTML = `<g stroke="#ecebfa"><path d="M${left} 25H${right}M${left} 78H${right}M${left} 132H${right}M${left} ${bottom}H${right}"/></g>
+                <polyline points="${points('created')}" fill="none" stroke="#654be6" stroke-width="4" stroke-linecap="round"/>
+                <polyline points="${points('resolved')}" fill="none" stroke="#4389f5" stroke-width="3"/>
+                <g fill="#7b80a6" font-size="12">${activity.map((day, index) => {
+                    const x = left + (activity.length > 1 ? index * (right - left) / (activity.length - 1) : (right - left) / 2);
+                    const label = new Date(`${day.date}T00:00:00`).toLocaleDateString('ru-RU', { weekday: 'short' });
+                    return `<text x="${x - 12}" y="207">${label}</text>`;
+                }).join('')}</g>`;
+        }
+    }
+    window.refreshDemoManagerOverview = renderDemoManagerOverview;
+
+    function renderVisualization(question, data) {
+        if (!visualization) return;
+        const { tickets, activity, departments, executors, problems } = data;
+        const openTickets = tickets.filter(ticket => ticket.status !== 'resolved');
+        const now = Date.now();
+        const esc = value => escapeHtml(String(value ?? ''));
+        const bars = (items, label, value, maxValue) => `<div class="assistant-viz-list">${items.map(item => {
+            const amount = Math.max(0, Number(value(item)) || 0);
+            const width = maxValue ? Math.min(100, amount / maxValue * 100) : 0;
+            return `<div class="assistant-viz-row"><span>${esc(label(item))}</span><div class="assistant-viz-track"><i style="width:${width}%"></i></div><b>${amount}</b></div>`;
+        }).join('')}</div>`;
+        const metric = (label, value, note) => `<div class="assistant-viz-metric"><span class="small muted">${esc(label)}</span><strong>${esc(value)}</strong><span class="small muted">${esc(note)}</span></div>`;
+        let markup = '';
+
+        if (question === 'week') {
+            const created = activity.reduce((sum, day) => sum + Number(day.created || 0), 0);
+            const resolved = activity.reduce((sum, day) => sum + Number(day.resolved || 0), 0);
+            const max = Math.max(1, ...activity.flatMap(day => [Number(day.created) || 0, Number(day.resolved) || 0]));
+            markup = `<div class="assistant-viz-grid">${metric('Создано', created, 'за 7 дней')}${metric('Решено', resolved, 'за 7 дней')}${metric('Открыто сейчас', data.overview.open_tickets, 'по текущему срезу')}</div>
+                <div class="assistant-viz-grid">
+                    <div class="card"><h4>Создано по дням</h4>${bars(activity, day => new Date(`${day.date}T00:00:00`).toLocaleDateString('ru-RU', { weekday: 'short' }), day => Number(day.created) || 0, max)}</div>
+                    <div class="card"><h4>Решено по дням</h4>${bars(activity, day => new Date(`${day.date}T00:00:00`).toLocaleDateString('ru-RU', { weekday: 'short' }), day => Number(day.resolved) || 0, max)}</div>
+                </div>`;
+        } else if (question === 'stalled') {
+            const stalled = openTickets.map(ticket => ({
+                ticket,
+                hours: getAgeHours(ticket, now)
+            })).filter(item => item.hours !== null && item.hours >= 72).sort((a, b) => b.hours - a.hours);
+            markup = `<div class="assistant-viz-grid">${metric('Без обновления ≥72 ч', stalled.length, 'открытые заявки')}${metric('Всего открыто', openTickets.length, 'в текущем срезе')}</div>
+                <div class="assistant-viz-list">${stalled.map(({ ticket, hours }) => `<div class="assistant-viz-ticket"><b>№${Number(ticket.id)} · ${esc(serviceTypeFor(ticket.category,ticket.description,ticket.service_type))}</b><div class="small muted">Без обновления ${Math.floor(hours / 24)} дн.</div><div class="assistant-viz-track" style="margin-top:8px"><i style="width:${Math.min(100, hours / 120 * 100)}%;background:#e5a33b"></i></div></div>`).join('') || '<p class="small muted">Заявок старше порога нет.</p>'}</div>`;
+        } else if (question === 'reroutes') {
+            const ranked = departments.filter(item => Number(item.reroute_events) > 0).sort((a, b) => b.reroute_events - a.reroute_events).slice(0, 5);
+            const max = Math.max(0, ...ranked.map(item => Number(item.reroute_events) || 0));
+            markup = `<div class="card"><h4>Перенаправления по подразделениям</h4>${bars(ranked, item => item.department || item.category, item => item.reroute_events, max)}${ranked.length ? '' : '<p class="small muted">Событий перенаправления пока нет.</p>'}</div>`;
+        } else if (question === 'repeats') {
+            const repeated = problems.repeated_issues || [];
+            const max = Math.max(0, ...repeated.map(item => Number(item.tickets) || 0));
+            markup = `<div class="card"><h4>Частые темы · ${Number(problems.period_days) || 0} дней</h4>${bars(repeated, item => `${item.category} · ${item.issue}`, item => item.tickets, max)}
+                ${repeated.length ? `<p class="small muted">В выборке ${Number(problems.sample_size) || 0} заявок; отметка «открыто» показана в ответе.</p>` : '<p class="small muted">Повторяющихся проблем нет.</p>'}</div>`;
+        } else if (question === 'load') {
+            const ranked = executors.slice().sort((a, b) => Number(b.active_tickets) - Number(a.active_tickets)).slice(0, 5);
+            const max = Math.max(0, ...ranked.map(item => Number(item.active_tickets) || 0));
+            const unassigned = openTickets.filter(ticket => !ticket.assignee_id).length;
+            markup = `<div class="assistant-viz-grid">${metric('Без исполнителя', unassigned, 'открытые заявки')}${metric('Исполнителей в срезе', executors.length, 'по доступным данным')}</div>
+                <div class="card"><h4>Активные заявки по исполнителям</h4>${bars(ranked, item => item.executor, item => item.active_tickets, max)}${ranked.length ? '' : '<p class="small muted">Данные о нагрузке отсутствуют.</p>'}</div>`;
+        } else if (question === 'department') {
+            const itTickets = tickets.filter(ticket => String(ticket.category).toUpperCase() === 'IT');
+            const itOpen = itTickets.filter(ticket => ticket.status !== 'resolved');
+            markup = `<div class="assistant-viz-grid">${metric('Заявки IT', itTickets.length, 'в текущем срезе')}${metric('Открыто', itOpen.length, 'маршрут IT')}${metric('Решено', itTickets.length - itOpen.length, 'маршрут IT')}</div>
+                <div class="card"><h4>Зона ответственности</h4><p class="small">Компьютеры и периферия · программы · сеть и почта · доступы · оборудование аудиторий и актового зала.</p></div>`;
+        } else if (question === 'urgent') {
+            const urgent = openTickets.filter(ticket => ['high', 'urgent'].includes(ticket.priority));
+            markup = `<div class="assistant-viz-grid">${metric('Высокий / срочный', urgent.length, 'открытые заявки')}${metric('Без движения ≥72 ч', openTickets.filter(ticket => {
+                const hours = getAgeHours(ticket, now);
+                return hours !== null && hours >= 72;
+            }).length, 'открытые заявки')}</div>
+                <div class="assistant-viz-list">${urgent.slice(0, 5).map(ticket => `<div class="assistant-viz-ticket"><b>№${Number(ticket.id)} · ${esc(serviceTypeFor(ticket.category,ticket.description,ticket.service_type))}</b><div class="small muted">${esc(ticket.priority)} · ${esc(ticket.description)}</div></div>`).join('') || '<p class="small muted">Срочных заявок нет.</p>'}</div>`;
+        }
+        visualization.innerHTML = markup;
+    }
+
+    function openTickets() {
+        if (assistantData?.source === 'backend' && typeof window.showScreen === 'function') {
+            window.showScreen('requests');
+        }
+    }
+
+    function getAgeHours(ticket, now) {
+        const timestamp = Date.parse(ticket.updated_at || ticket.created_at || '');
+        return Number.isFinite(timestamp) ? Math.max(0, (now - timestamp) / 3600000) : null;
+    }
+
+    function answerQuestion(question) {
+        activeQuestion = question;
+        const managerBackendConnected = RouteDeskAPI?.isConnected()
+            && RouteDeskAPI.getCurrentUser()?.role === 'manager';
+        if (managerBackendConnected && assistantData?.source !== 'backend') {
+            if (answer) answer.textContent = 'Загружаются реальные данные руководителя из backend.';
+            return;
+        }
+        if (!managerBackendConnected && assistantData?.source !== 'demo') {
+            assistantData = createDemoAssistantData();
+        }
+        if (!assistantData) {
+            setAnswer('Данные ещё загружаются. Повторите вопрос после завершения обновления.');
+            return;
+        }
+
+        renderDemoManagerOverview();
+        const { tickets, overview, activity, departments, executors, problems } = assistantData;
+        const openTickets = tickets.filter(ticket => ticket.status !== 'resolved');
+        const now = Date.now();
+
+        if (question === 'week') {
+            const created = activity.reduce((sum, day) => sum + Number(day.created || 0), 0);
+            const resolved = activity.reduce((sum, day) => sum + Number(day.resolved || 0), 0);
+            setAnswer(`За последние 7 дней создано ${created} заявок и решено ${resolved}. Сейчас открыто ${overview.open_tickets} из ${overview.total_tickets} заявок. Перенаправлений за всё время: ${overview.reroute_events}.`);
+        } else if (question === 'stalled') {
+            const stalled = openTickets
+                .map(ticket => ({ ticket, hours: getAgeHours(ticket, now) }))
+                .filter(item => item.hours !== null && item.hours >= 72)
+                .sort((a, b) => b.hours - a.hours);
+            const examples = stalled.slice(0, 4).map(({ ticket, hours }) =>
+                `№${ticket.id} · ${serviceTypeFor(ticket.category,ticket.description,ticket.service_type)} · без обновления ${Math.floor(hours / 24)} дн.`
+            );
+            setAnswer(stalled.length
+                ? `Открытых заявок без обновления не менее 72 часов: ${stalled.length}.\n${examples.join('\n')}${stalled.length > examples.length ? '\nОстальные — в реестре заявок.' : ''}`
+                : 'Открытых заявок без обновления 72 часа и более не найдено.');
+        } else if (question === 'reroutes') {
+            const ranked = departments
+                .filter(item => Number(item.reroute_events) > 0)
+                .sort((a, b) => b.reroute_events - a.reroute_events);
+            setAnswer(ranked.length
+                ? `Больше всего перенаправлений:\n${ranked.slice(0, 4).map(item => `${item.department}: ${item.reroute_events}`).join('\n')}`
+                : 'В данных пока нет перенаправлений между подразделениями.');
+        } else if (question === 'repeats') {
+            const repeated = problems.repeated_issues || [];
+            setAnswer(repeated.length
+                ? `Повторяющиеся темы за ${problems.period_days} дней:\n${repeated.slice(0, 4).map(item => `${item.category} · ${item.issue}${item.location ? ` · ${item.location}` : ''}: ${item.tickets} обращений, открыто ${item.open_tickets}`).join('\n')}`
+                : `За ${problems.period_days} дней повторяющихся проблем не обнаружено. Учтено заявок: ${problems.sample_size}.`);
+        } else if (question === 'load') {
+            const ranked = executors
+                .slice()
+                .sort((a, b) => b.active_tickets - a.active_tickets);
+            const unassigned = openTickets.filter(ticket => !ticket.assignee_id).length;
+            setAnswer(`${ranked.length
+                ? `Больше всего активных заявок у исполнителей:\n${ranked.slice(0, 4).map(item => `${item.executor}: ${item.active_tickets}`).join('\n')}`
+                : 'Нет данных по активной нагрузке исполнителей.'}\nБез назначенного исполнителя: ${unassigned}.`);
+        } else if (question === 'department') {
+            const itTickets = tickets.filter(ticket => String(ticket.category).toUpperCase() === 'IT');
+            const itOpen = itTickets.filter(ticket => ticket.status !== 'resolved');
+            const itResolved = itTickets.length - itOpen.length;
+            const itDepartment = departments.find(item => item.category === 'IT'
+                || /ит-отдел|техническ.*поддержк/i.test(item.department || ''));
+            setAnswer(`ИТ-отдел помогает с рабочими компьютерами, принтерами, программами, сетью, почтой и доступами. Заявки по оборудованию, включая технику в актовом зале, маршрутизируются в IT и могут отображаться как «Техническое обслуживание».\nВ текущих данных: ${itTickets.length} заявок IT, открыто ${itOpen.length}, решено ${itResolved}; перенаправлений: ${Number(itDepartment?.reroute_events) || 0}.`);
+        } else if (question === 'urgent') {
+            const urgent = openTickets.filter(ticket => ['high', 'urgent'].includes(ticket.priority));
+            const stale = openTickets.filter(ticket => {
+                const hours = getAgeHours(ticket, now);
+                return hours !== null && hours >= 72;
+            });
+            setAnswer(`Открытых заявок с высоким или срочным приоритетом: ${urgent.length}. Без обновления 72 часа и более: ${stale.length}.\n${urgent.slice(0, 4).map(ticket => `№${ticket.id} · ${serviceTypeFor(ticket.category,ticket.description,ticket.service_type)} · ${ticket.priority}`).join('\n') || 'Срочных заявок нет.'}`);
+        }
+        renderVisualization(question, assistantData);
+    }
+
+    window.openManagerAssistant = function() {
+        activeQuestion = 'week';
+        window.showScreen('managerAssistantScreen');
+        if (!RouteDeskAPI?.isConnected()) answerQuestion('week');
+    };
+
+    panel.addEventListener('click', event => {
+        const questionButton = event.target.closest('[data-manager-question]');
+        if (questionButton) answerQuestion(questionButton.dataset.managerQuestion);
+        if (event.target.closest('[data-manager-assistant-action="show-tickets"]')) openTickets();
+    });
+
+    window.updateManagerAssistantData = data => {
+        assistantData = { ...data, source: 'backend' };
+        const updatedAt = new Date().toLocaleTimeString('ru-RU');
+        const note = panel.querySelector('.manager-assistant-header p');
+        if (note) note.textContent = `Фактические данные backend · обновлено ${updatedAt}.`;
+        const badge = panel.querySelector('.manager-assistant-header .pill');
+        if (badge) {
+            badge.textContent = 'Данные backend';
+            badge.className = 'pill green';
+        }
+        const ticketsButton = panel.querySelector('[data-manager-assistant-action="show-tickets"]');
+        if (ticketsButton) ticketsButton.hidden = false;
+        if (activeQuestion) answerQuestion(activeQuestion);
+        else setAnswer('Выберите вопрос — помощник подготовит сводку по актуальным данным.');
+    };
+    window.setManagerAssistantLoading = () => {
+        assistantData = null;
+        if (visualization) visualization.innerHTML = '';
+        const note = panel.querySelector('.manager-assistant-header p');
+        if (note) note.textContent = 'Загружаются фактические показатели руководителя из backend.';
+        const badge = panel.querySelector('.manager-assistant-header .pill');
+        if (badge) {
+            badge.textContent = 'Загрузка данных';
+            badge.className = 'pill';
+        }
+        const ticketsButton = panel.querySelector('[data-manager-assistant-action="show-tickets"]');
+        if (ticketsButton) ticketsButton.hidden = true;
+        if (answer) answer.textContent = 'Получаем реальные данные заявок и аналитики…';
+    };
+    window.clearManagerAssistantData = () => {
+        assistantData = createDemoAssistantData();
+        activeQuestion = null;
+        renderDemoManagerOverview();
+        if (visualization) visualization.innerHTML = '';
+        const note = panel.querySelector('.manager-assistant-header p');
+        if (note) note.textContent = 'Демо-показатели отделены от рабочих данных. При входе руководителем помощник переключится на backend.';
+        const badge = panel.querySelector('.manager-assistant-header .pill');
+        if (badge) {
+            badge.textContent = 'ДЕМО';
+            badge.className = 'pill orange';
+        }
+        const ticketsButton = panel.querySelector('[data-manager-assistant-action="show-tickets"]');
+        if (ticketsButton) ticketsButton.hidden = true;
+        setAnswer('Выберите тему — здесь появится краткий вывод и поясняющая визуализация.');
+    };
+    window.setManagerAssistantUnavailable = message => {
+        assistantData = null;
+        activeQuestion = null;
+        if (visualization) visualization.innerHTML = '';
+        const badge = panel.querySelector('.manager-assistant-header .pill');
+        if (badge) {
+            badge.textContent = 'Данные недоступны';
+            badge.className = 'pill red';
+        }
+        const ticketsButton = panel.querySelector('[data-manager-assistant-action="show-tickets"]');
+        if (ticketsButton) ticketsButton.hidden = true;
+        setAnswer(message);
+    };
+    const disconnect = window.disconnectBackend;
+    if (typeof disconnect === 'function') {
+        window.disconnectBackend = function() {
+            window.clearManagerAssistantData();
+            return disconnect.apply(this, arguments);
+        };
+    }
+    const logout = window.logoutRouteDesk;
+    if (typeof logout === 'function') {
+        window.logoutRouteDesk = function() {
+            window.clearManagerAssistantData();
+            return logout.apply(this, arguments);
+        };
+    }
+})();
+</script>
 </body>
 </html>

@@ -5,9 +5,66 @@ from types import SimpleNamespace
 from backend.app.services.classifier import build_clarifying_questions
 from backend.app.services.dispatch import build_executor_scores, score_departments
 from backend.app.services.problem_analytics import build_problem_insights
+from backend.app.models.entities import Department, Ticket, User
+from backend.app.routers.analytics import executors as list_executors
+
+
+class _Query:
+    def __init__(self, results):
+        self.results = results
+
+    def filter(self, *_conditions):
+        return self
+
+    def order_by(self, *_columns):
+        return self
+
+    def all(self):
+        return self.results
+
+
+class _ExecutorAnalyticsDB:
+    def __init__(self, workers):
+        self.workers = workers
+
+    def query(self, model):
+        if model is User:
+            return _Query(self.workers)
+        if model is Ticket:
+            return _Query([])
+        if model is Department:
+            return _Query([SimpleNamespace(id=1, name="IT-отдел")])
+        raise AssertionError(f"Unexpected query model: {model}")
 
 
 class DispatchAnalyticsTests(unittest.TestCase):
+    def test_executor_analytics_only_returns_the_signed_in_executor(self):
+        executor = SimpleNamespace(
+            id=5,
+            full_name="Демо Исполнитель",
+            role="executor",
+            department_id=1,
+        )
+        db = _ExecutorAnalyticsDB([executor, SimpleNamespace(id=6)])
+
+        result = list_executors(executor, db)
+
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["executor_id"], executor.id)
+        self.assertEqual(result[0]["department"], "IT-отдел")
+
+    def test_manager_executor_analytics_includes_the_team(self):
+        workers = [
+            SimpleNamespace(id=5, full_name="Демо Алексей Ветров", department_id=1),
+            SimpleNamespace(id=6, full_name="Демо Марина Ланская", department_id=1),
+        ]
+        manager = SimpleNamespace(role="manager")
+        db = _ExecutorAnalyticsDB(workers)
+
+        result = list_executors(manager, db)
+
+        self.assertEqual({item["executor_id"] for item in result}, {5, 6})
+
     def test_executor_recommendation_prefers_lower_active_load(self):
         now = datetime.now(timezone.utc)
         executors = [

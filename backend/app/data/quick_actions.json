@@ -1,0 +1,166 @@
+{
+  "version": "1.0",
+  "actions": [
+    {
+      "id": "printer_issue",
+      "icon": "printer",
+      "title": "Не работает принтер",
+      "category": "IT",
+      "subcategory": "hardware",
+      "default_priority": "normal",
+      "template": {
+        "text_prefix": "Не работает принтер.",
+        "required_fields": ["location", "device_id"],
+        "optional_fields": ["deadline"],
+        "sla_hours": 4
+      },
+      "dictionaries": {
+        "location": {"type": "select", "source": "locations", "placeholder": "Выберите кабинет"},
+        "device_id": {"type": "select", "source": "devices", "placeholder": "Выберите устройство"},
+        "deadline": {"type": "date", "placeholder": "Желаемый срок"}
+      },
+      "ai_override": false
+    },
+    {
+      "id": "furniture_issue",
+      "icon": "chair",
+      "title": "Сломалась мебель",
+      "category": "АХО",
+      "subcategory": "maintenance",
+      "default_priority": "low",
+      "template": {
+        "text_prefix": "Поломка мебели.",
+        "required_fields": ["location", "item_type"],
+        "optional_fields": [],
+        "sla_hours": 24
+      },
+      "dictionaries": {
+        "location": {"type": "select", "source": "locations", "placeholder": "Выберите кабинет"},
+        "item_type": {"type": "text", "placeholder": "Например, стул или стол"}
+      },
+      "ai_override": false
+    },
+    {
+      "id": "certificate_request",
+      "icon": "document",
+      "title": "Заказать справку",
+      "category": "Кадры",
+      "subcategory": "documents",
+      "default_priority": "normal",
+      "template": {
+        "text_prefix": "Запрос справки.",
+        "required_fields": ["certificate_type", "purpose"],
+        "optional_fields": ["deadline"],
+        "sla_hours": 48
+      },
+      "dictionaries": {
+        "certificate_type": {"type": "text", "placeholder": "Какая справка нужна?"},
+        "purpose": {"type": "text", "placeholder": "Для чего требуется справка?"},
+        "deadline": {"type": "date", "placeholder": "Желаемый срок"}
+      },
+      "ai_override": false
+    },
+    {
+      "id": "access_pass",
+      "icon": "key",
+      "title": "Пропуск в здание",
+      "category": null,
+      "subcategory": "access",
+      "default_priority": "high",
+      "template": {
+        "text_prefix": "Запрос пропуска.",
+        "required_fields": ["person_full_name", "access_period"],
+        "optional_fields": ["visit_purpose"],
+        "sla_hours": 2
+      },
+      "dictionaries": {
+        "person_full_name": {"type": "text", "placeholder": "ФИО посетителя"},
+        "access_period": {"type": "text", "placeholder": "Дата и время посещения"},
+        "visit_purpose": {"type": "text", "placeholder": "Цель посещения"}
+      },
+      "ai_override": true
+    },
+    {
+      "id": "salary_question",
+      "icon": "money",
+      "title": "Вопрос по зарплате",
+      "category": "Бухгалтерия",
+      "subcategory": "payroll",
+      "default_priority": "normal",
+      "template": {
+        "text_prefix": "Вопрос по оплате труда.",
+        "required_fields": ["question_type", "period"],
+        "optional_fields": [],
+        "sla_hours": 8
+      },
+      "dictionaries": {
+        "question_type": {"type": "text", "placeholder": "Опишите вопрос по оплате"},
+        "period": {"type": "text", "placeholder": "Например, ноябрь 2026"}
+      },
+      "ai_override": false
+    },
+    {
+      "id": "personnel_request",
+      "icon": "document",
+      "title": "Вопрос в отдел кадров",
+      "category": "Кадры",
+      "subcategory": "personnel",
+      "default_priority": "normal",
+      "owner_role": "Специалист отдела кадров",
+      "checklist": [
+        "Уточните, какая кадровая услуга вам нужна.",
+        "Не указывайте паспортные данные в описании."
+      ],
+      "template": {
+        "text_prefix": "Вопрос в отдел кадров.",
+        "required_fields": ["question_type"],
+        "optional_fields": [],
+        "sla_hours": 48
+      },
+      "dictionaries": {
+        "question_type": {"type": "text", "placeholder": "Например, отпуск или изменение данных"}
+      },
+      "ai_override": false
+    },
+    {
+      "id": "dorm_issue",
+      "icon": "chair",
+      "title": "Вопрос по общежитию",
+      "category": "АХО",
+      "subcategory": "dormitory",
+      "default_priority": "normal",
+      "owner_role": "Специалист административно-хозяйственной службы",
+      "checklist": [
+        "Укажите общежитие, этаж и комнату.",
+        "Кратко опишите, что нужно сделать или исправить."
+      ],
+      "template": {
+        "text_prefix": "Обращение по общежитию.",
+        "required_fields": ["location", "item_type"],
+        "optional_fields": [],
+        "sla_hours": 24
+      },
+      "dictionaries": {
+        "location": {"type": "text", "placeholder": "Общежитие, этаж, комната"},
+        "item_type": {"type": "text", "placeholder": "Опишите вопрос или поломку"}
+      },
+      "ai_override": false
+    },
+    {
+      "id": "other",
+      "icon": "edit",
+      "title": "Другое",
+      "category": null,
+      "subcategory": null,
+      "default_priority": "normal",
+      "template": {
+        "text_prefix": "",
+        "required_fields": [],
+        "optional_fields": [],
+        "sla_hours": null
+      },
+      "dictionaries": {},
+      "ai_override": true
+    }
+  ]
+}

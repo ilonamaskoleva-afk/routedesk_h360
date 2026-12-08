@@ -5,3 +5,5 @@ __pycache__/
 *.sqlite
 *.sqlite3
 *.code-workspace
+ml/models/rubert/*
+!ml/models/rubert/.gitkeep

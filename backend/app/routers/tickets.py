@@ -6,19 +6,28 @@ from backend.app.database import get_db
 from backend.app.models.entities import User, Ticket, TicketHistory, Department, AIPrediction, Notification
 from backend.app.schemas.dto import TicketCreate, TicketOut, TicketAction, TicketReroute
 from backend.app.core.security import get_current_user, require_roles
-from backend.app.services.classifier import classify_text, ClassifierError, CATEGORIES
+from backend.app.services.classifier import (
+    classify_text,
+    ClassifierError,
+    CATEGORIES,
+    service_type_for,
+)
 from backend.app.services.dispatch import recommend_executor
 
 router = APIRouter(prefix="/api/tickets", tags=["tickets"])
+v1_router = APIRouter(prefix="/api/v1/tickets", tags=["tickets"])
 
 
 def ticket_to_out(t: Ticket, recommended_assignee: dict | None = None):
     return TicketOut(
         id=t.id, description=t.description, category=t.category, priority=t.priority,
+        service_type=service_type_for(t.category, t.description),
         status=t.status, department=t.department.name if t.department else None,
         confidence=t.confidence, author_id=t.author_id, assignee_id=t.assignee_id,
+        source=t.source, quick_action_id=t.quick_action_id, sla_hours=t.sla_hours,
+        location=t.location, device_id=t.device_id,
         recommended_assignee=recommended_assignee,
-        created_at=t.created_at, resolved_at=t.resolved_at
+        created_at=t.created_at, updated_at=t.updated_at, resolved_at=t.resolved_at
     )
 
 def notify_department(db: Session, ticket: Ticket, department: Department, event_type: str, message: str):
@@ -59,22 +68,42 @@ def notify_assignee(db: Session, ticket: Ticket, assignee_id: int):
 
 
 @router.post("", response_model=TicketOut)
+@v1_router.post("", response_model=TicketOut)
 def create_ticket(data: TicketCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     if data.priority not in {"low", "normal", "high", "urgent"}:
         raise HTTPException(status_code=422, detail="Invalid priority")
 
     if data.category is not None and data.category not in CATEGORIES:
         raise HTTPException(status_code=422, detail="Invalid category")
+    if data.source not in {None, "quick_action", "quick_action_modified", "text_input", "ai_classified"}:
+        raise HTTPException(status_code=422, detail="Invalid ticket source")
+    if data.source in {"quick_action", "quick_action_modified"} and (
+        not data.quick_action_id or data.category is None
+    ):
+        raise HTTPException(status_code=422, detail="Quick action requires an action id and category")
 
     prediction = None
-    if data.use_ai:
+    is_quick_action = data.source == "quick_action"
+    should_classify = not is_quick_action and (
+        data.use_ai or data.source in {"quick_action_modified", "text_input", "ai_classified"}
+    )
+    if should_classify:
         try:
             prediction = classify_text(data.description)
         except ClassifierError as exc:
-            if data.category is None:
-                raise HTTPException(status_code=503, detail=str(exc))
-
-    category = data.category or (prediction["category"] if prediction else "Не определена")
+            raise HTTPException(status_code=503, detail=str(exc))
+        if prediction["request_status"] == "off_topic":
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "code": "off_topic",
+                    "message": prediction["request_message"],
+                },
+            )
+    predicted_category = prediction.get("category") if prediction else None
+    category = data.category or (
+        predicted_category if predicted_category in CATEGORIES else "IT"
+    )
     department = db.query(Department).filter(Department.category == category).first()
     if data.category is not None and not department:
         raise HTTPException(status_code=422, detail="No department configured for category")
@@ -83,6 +112,11 @@ def create_ticket(data: TicketCreate, user: User = Depends(get_current_user), db
         author_id=user.id, description=data.description, category=category,
         priority=data.priority, status="new", department_id=department.id if department else None,
         confidence=prediction["confidence"] if prediction and prediction["category"] == category else None,
+        source=data.source or ("ai_classified" if data.use_ai else "text_input"),
+        quick_action_id=data.quick_action_id,
+        sla_hours=data.sla_hours,
+        location=data.location,
+        device_id=data.device_id,
     )
     db.add(ticket)
     db.flush()
@@ -91,6 +125,11 @@ def create_ticket(data: TicketCreate, user: User = Depends(get_current_user), db
         details += f"; категория подтверждена пользователем: {data.category}"
         if prediction and prediction["category"] != data.category:
             details += f"; AI предложил: {prediction['category']}"
+    elif prediction and category == predicted_category:
+        if prediction["request_status"] == "needs_clarification":
+            details += f"; предварительная категория AI: {category}, требуется проверка"
+    else:
+        details += f"; временная категория для первичной маршрутизации: {category}"
     db.add(TicketHistory(ticket_id=ticket.id, actor_id=user.id, event_type="created", details=details))
     if department:
         notify_department(
@@ -106,6 +145,11 @@ def create_ticket(data: TicketCreate, user: User = Depends(get_current_user), db
         if department:
             db.add(TicketHistory(ticket_id=ticket.id, actor_id=None, event_type="routed",
                 details=f"Предварительно направлена: {department.name}"))
+    elif is_quick_action and department:
+        db.add(TicketHistory(
+            ticket_id=ticket.id, actor_id=None, event_type="routed",
+            details=f"Направлена по быстрому шаблону: {department.name}",
+        ))
     db.commit()
     db.refresh(ticket)
     return ticket_to_out(ticket, recommend_executor(db, ticket.department_id))

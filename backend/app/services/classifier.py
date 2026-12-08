@@ -4,6 +4,36 @@ from typing import Any
 from backend.app.core.config import settings
 
 CATEGORIES = ["IT", "АХО", "Кадры", "Бухгалтерия", "Учебный отдел"]
+NON_ACTIONABLE_SIMILARITY_THRESHOLD = 0.36
+NON_ACTIONABLE_MARGIN_THRESHOLD = 0.05
+NON_ACTIONABLE_MESSAGE = (
+    "Сообщение слишком короткое или не содержит описания запроса. Оно не будет "
+    "отправлено исполнителю и не попадёт в рабочие показатели. Опишите, что нужно "
+    "сделать или что не работает."
+)
+REQUEST_CUES = (
+    "нужн",
+    "сроч",
+    "прошу",
+    "помог",
+    "оборудован",
+    "устройств",
+    "проблем",
+    "не работ",
+    "слом",
+    "ремонт",
+    "заявк",
+    "обращен",
+    "акт",
+    "аудитор",
+    "зал",
+    "кабинет",
+    "корпус",
+    "общежит",
+    "оформ",
+    "справк",
+    "отпуск",
+)
 DEPARTMENTS = {
     "IT": "IT-отдел",
     "АХО": "Административно-хозяйственный отдел",
@@ -12,7 +42,7 @@ DEPARTMENTS = {
     "Учебный отдел": "Учебное управление",
 }
 KEYWORDS = {
-    "IT": ["компьютер", "принтер", "интернет", "wi-fi", "вайфай", "пароль", "почта", "программа", "сеть", "ноутбук", "проектор"],
+    "IT": ["оборудован", "актовый зал", "компьютер", "принтер", "интернет", "wi-fi", "вайфай", "пароль", "почта", "программа", "сеть", "ноутбук", "проектор"],
     "АХО": ["лампа", "убор", "мебель", "дверь", "вода", "отоплен", "розетка", "кабинет", "ремонт", "батарея", "кран"],
     "Кадры": ["отпуск", "справка", "трудов", "приём", "кадров", "больничн", "увольнен", "оформлен"],
     "Бухгалтерия": ["зарплат", "начислен", "выплат", "командиров", "аванс", "налог", "бухгалтер", "расчёт", "расчет"],
@@ -68,6 +98,37 @@ def _baseline(text: str) -> dict[str, Any]:
     }
 
 
+def service_type_for(category: str | None, text: str) -> str | None:
+    if category != "IT":
+        return category
+
+    normalized = text.lower().replace("ё", "е")
+    maintenance_terms = (
+        "оборудован",
+        "актовый зал",
+        "проектор",
+        "интерактивная доска",
+        "микрофон",
+        "акустическая система",
+        "колонки",
+        "hdmi",
+    )
+    if any(term in normalized for term in maintenance_terms):
+        return "Техническое обслуживание"
+    return "ИТ-поддержка"
+
+
+def _has_request_cue(text: str) -> bool:
+    normalized = text.casefold().replace("ё", "е")
+    if any(cue in normalized for cue in REQUEST_CUES):
+        return True
+    return any(
+        keyword in normalized
+        for keywords in KEYWORDS.values()
+        for keyword in keywords
+    )
+
+
 def classify_text(text: str, mode: str | None = None) -> dict[str, Any]:
     selected_mode = (mode or settings.classifier_mode).strip().lower()
     if selected_mode == "smart":
@@ -76,6 +137,12 @@ def classify_text(text: str, mode: str | None = None) -> dict[str, Any]:
             result = classify_smart(text)
         except (ImportError, OSError, RuntimeError, ValueError) as exc:
             raise ClassifierError(f"Transformer classifier could not be loaded: {exc}") from exc
+    elif selected_mode == "rubert":
+        try:
+            from backend.app.services.fine_tuned_classifier import classify_finetuned
+            result = classify_finetuned(text)
+        except (ImportError, OSError, RuntimeError, ValueError) as exc:
+            raise ClassifierError(f"Fine-tuned RuBERT classifier could not be loaded: {exc}") from exc
     elif selected_mode == "baseline":
         result = _baseline(text)
     else:
@@ -86,7 +153,28 @@ def classify_text(text: str, mode: str | None = None) -> dict[str, Any]:
     details = extract_request_details(text)
     result.setdefault("object", details["object"])
     result.setdefault("location", details["location"])
-    result["clarifying_questions"] = build_clarifying_questions(
+    result["service_type"] = service_type_for(result.get("category"), text)
+    similarity = result.get("similarity_score")
+    margin = result.get("score_margin")
+    # The SBERT similarity and margin are only meaningful for the smart classifier.
+    alphanumeric_count = sum(character.isalnum() for character in text)
+    is_non_actionable = alphanumeric_count < 3 or (
+        selected_mode == "smart"
+        and similarity is not None
+        and margin is not None
+        and similarity < NON_ACTIONABLE_SIMILARITY_THRESHOLD
+        and margin < NON_ACTIONABLE_MARGIN_THRESHOLD
+        and not _has_request_cue(text)
+    )
+    result["request_status"] = (
+        "off_topic"
+        if is_non_actionable
+        else "needs_clarification"
+        if result["needs_review"]
+        else "actionable"
+    )
+    result["request_message"] = NON_ACTIONABLE_MESSAGE if is_non_actionable else None
+    result["clarifying_questions"] = [] if is_non_actionable else build_clarifying_questions(
         result["category"],
         result["needs_review"],
         {"object": result["object"], "location": result["location"]},

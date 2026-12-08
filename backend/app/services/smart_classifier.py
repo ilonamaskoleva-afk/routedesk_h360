@@ -177,11 +177,15 @@ def _encode(texts: list[str]) -> np.ndarray:
     return embeddings.cpu().numpy()
 
 
+def encode_texts(texts: list[str]) -> np.ndarray:
+    return _encode(texts)
+
+
 @lru_cache(maxsize=1)
 def _category_embeddings() -> dict[str, np.ndarray]:
     categories = list(CATEGORY_EXAMPLES)
     examples = [text for category in categories for text in CATEGORY_EXAMPLES[category]]
-    vectors = _encode(examples)
+    vectors = encode_texts(examples)
     embeddings = {}
     offset = 0
     for category in categories:
@@ -219,7 +223,7 @@ def extract_request_details(text: str) -> dict[str, str | None]:
 
 
 def classify_smart(text: str) -> dict:
-    query = _encode([text])[0]
+    query = encode_texts([text])[0]
     similarities = {}
     for category, examples in _category_embeddings().items():
         scores = examples @ query

@@ -37,6 +37,15 @@ recurring issue groups based on category, extracted object, and location.
 Scores are transparent heuristics from ticket history, not calibrated
 probabilities; recurring-issue recommendations are prompts for human review.
 
+Quick-action templates are loaded from `backend/app/data/quick_actions.json`.
+Authenticated clients can list them at `/api/v1/quick-actions`, load a
+template and its reference-field definitions at
+`/api/v1/quick-actions/{action_id}`, and request locations or devices from
+`/api/v1/references/locations` and `/api/v1/references/devices`. Empty
+reference lists fall back to manual entry in the form. Quick-action ticket
+metadata is stored with the ticket; its SLA value is informational and does
+not yet trigger deadline monitoring or escalation.
+
 Serve the prototype from this directory:
 
 ```bash

@@ -3,10 +3,15 @@
 
 const API_BASE = (() => {
     const { protocol, hostname } = window.location;
-    const forwardedHost = hostname.replace(/-\d+(?=\.|$)/, '-8000');
+    const requestedPort = new URLSearchParams(window.location.search).get('api_port');
+    const apiPort = requestedPort && /^\d{1,5}$/.test(requestedPort)
+        && Number(requestedPort) >= 1 && Number(requestedPort) <= 65535
+        ? requestedPort
+        : '8000';
+    const forwardedHost = hostname.replace(/-\d+(?=\.|$)/, `-${apiPort}`);
     return forwardedHost !== hostname
         ? `${protocol}//${forwardedHost}`
-        : `${protocol}//${hostname}:8000`;
+        : `${protocol}//${hostname}:${apiPort}`;
 })();
 let authToken = localStorage.getItem('routedesk_token');
 let currentUser = null;
@@ -58,6 +63,64 @@ async function apiGetProblemInsights(days = 90) {
             ? `Не удалось связаться с API по адресу ${API_BASE}.`
             : error.message;
         console.error('Загрузка повторяющихся проблем не удалась:', error);
+        return null;
+    }
+}
+
+async function apiResolveManagerAssistantIntent(question) {
+    if (!authToken) {
+        lastApiError = 'Войдите как руководитель, чтобы задать вопрос по рабочим данным.';
+        return null;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/api/analytics/assistant/intent`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${authToken}`
+            },
+            body: JSON.stringify({ question })
+        });
+        if (!response.ok) {
+            const body = await response.json().catch(() => ({}));
+            throw new Error(body.detail || `Ошибка обработки вопроса (${response.status})`);
+        }
+        return await response.json();
+    } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
+        console.error('Обработка вопроса помощником руководителя не удалась:', error);
+        return null;
+    }
+}
+
+async function apiAskManagerAssistant(question) {
+    if (!authToken) {
+        lastApiError = 'Войдите как руководитель, чтобы задать вопрос по рабочим данным.';
+        return null;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/api/analytics/assistant/chat`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${authToken}`
+            },
+            body: JSON.stringify({ question })
+        });
+        if (!response.ok) {
+            const body = await response.json().catch(() => ({}));
+            throw new Error(body.detail || `Ошибка локальной LLM (${response.status})`);
+        }
+        return await response.json();
+    } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
+        console.error('Локальная LLM помощника руководителя недоступна:', error);
         return null;
     }
 }
@@ -126,12 +189,23 @@ async function loadUserInfo() {
 function updateUIForRole(role) {
     const demoRole = { employee: 'emp', executor: 'exe', manager: 'mgr' }[role];
     if (demoRole && window.setDemoRole) window.setDemoRole(demoRole);
+    const roleSelector = document.getElementById('roleSel');
+    if (roleSelector) roleSelector.disabled = true;
+    const roleLabels = { employee: 'Заявитель', executor: 'Исполнитель', manager: 'Руководитель' };
+    const roleContext = document.getElementById('roleContext');
+    if (roleContext) {
+        roleContext.textContent = `Серверный кабинет: ${roleLabels[role] || 'Пользователь'}. Для демо-кабинетов выйдите из backend в блоке подключения.`;
+    }
+    const resetDemoButton = document.querySelector('button[onclick="resetDemoData()"]');
+    if (resetDemoButton) resetDemoButton.hidden = true;
+    const dataStatus = document.getElementById('demoStorageStatus');
+    if (dataStatus) dataStatus.textContent = 'Загрузка данных из backend…';
 
     const userDiv = document.querySelector('.user div:last-child');
     if (userDiv && currentUser) {
         userDiv.firstChild.textContent = currentUser.full_name;
         const roleLabel = userDiv.querySelector('small');
-        if (roleLabel) roleLabel.textContent = `${role} · Онлайн`;
+        if (roleLabel) roleLabel.textContent = `${roleLabels[role] || 'Пользователь'} · Онлайн`;
     }
 
     // Скрываем/показываем элементы навигации в зависимости от роли
@@ -145,7 +219,7 @@ function updateUIForRole(role) {
         } else if (role === 'executor') {
             visible = ['inbox', 'executor', 'reroute', 'complete', 'notifications', 'profile'].includes(screen);
         } else if (role === 'manager') {
-            visible = ['manager', 'departments', 'workload', 'ai', 'reports', 'notifications', 'profile'].includes(screen);
+            visible = ['manager', 'managerAssistantScreen', 'departments', 'workload', 'ai', 'reports', 'notifications', 'profile'].includes(screen);
         }
         
         btn.style.display = visible ? '' : 'none';
@@ -160,6 +234,8 @@ async function apiClassify(text) {
         return null;
     }
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 30000);
     try {
         const response = await fetch(`${API_BASE}/api/classify`, {
             method: 'POST',
@@ -167,25 +243,35 @@ async function apiClassify(text) {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${authToken}`
             },
-            body: JSON.stringify({ text })
+            body: JSON.stringify({ text }),
+            signal: controller.signal
         });
         
         if (!response.ok) {
             const body = await response.json().catch(() => ({}));
-            throw new Error(body.detail || `Backend вернул HTTP ${response.status} при классификации.`);
+            const detail = body.detail;
+            throw new Error(
+                typeof detail === 'string'
+                    ? detail
+                    : detail?.message || `Backend вернул HTTP ${response.status} при классификации.`
+            );
         }
         return await response.json();
     } catch (error) {
-        lastApiError = error instanceof TypeError
-            ? `Не удалось связаться с API по адресу ${API_BASE}.`
-            : error.message;
+        lastApiError = error.name === 'AbortError'
+            ? 'Серверная классификация не ответила за 30 секунд.'
+            : error instanceof TypeError
+                ? `Не удалось связаться с API по адресу ${API_BASE}.`
+                : error.message;
         console.error('AI-классификация не удалась:', error);
         return null;
+    } finally {
+        window.clearTimeout(timeoutId);
     }
 }
 
 // Создание заявки через API
-async function apiCreateTicket(description, priority, useAi = true, category = null) {
+async function apiCreateTicket(description, priority, useAi = true, category = null, options = {}) {
     if (!authToken) {
         lastApiError = 'Для сохранения заявки сначала войдите в систему.';
         return null;
@@ -198,12 +284,27 @@ async function apiCreateTicket(description, priority, useAi = true, category = n
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${authToken}`
             },
-            body: JSON.stringify({ description, priority, use_ai: useAi, category })
+            body: JSON.stringify({
+                description,
+                priority,
+                use_ai: useAi,
+                category,
+                source: options.source ?? null,
+                quick_action_id: options.quick_action_id ?? null,
+                sla_hours: options.sla_hours ?? null,
+                location: options.location ?? null,
+                device_id: options.device_id ?? null
+            })
         });
         
         if (!response.ok) {
             const body = await response.json().catch(() => ({}));
-            throw new Error(body.detail || `Backend вернул HTTP ${response.status}.`);
+            const detail = body.detail;
+            throw new Error(
+                typeof detail === 'string'
+                    ? detail
+                    : detail?.message || `Backend вернул HTTP ${response.status}.`
+            );
         }
         return await response.json();
     } catch (error) {
@@ -211,6 +312,63 @@ async function apiCreateTicket(description, priority, useAi = true, category = n
             ? `Не удалось связаться с API по адресу ${API_BASE}.`
             : error.message;
         console.error('Создание заявки не удалось:', error);
+        return null;
+    }
+}
+
+async function apiGetQuickActions() {
+    if (!authToken) {
+        lastApiError = 'Войдите в систему, чтобы загрузить быстрые действия.';
+        return null;
+    }
+    try {
+        const response = await fetch(`${API_BASE}/api/v1/quick-actions`, {
+            headers: { Authorization: `Bearer ${authToken}` }
+        });
+        if (!response.ok) throw new Error(`Ошибка загрузки быстрых действий (${response.status}).`);
+        return await response.json();
+    } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
+        console.error('Загрузка быстрых действий не удалась:', error);
+        return null;
+    }
+}
+
+async function apiGetQuickAction(actionId) {
+    if (!authToken) {
+        lastApiError = 'Войдите в систему, чтобы загрузить шаблон.';
+        return null;
+    }
+    try {
+        const response = await fetch(`${API_BASE}/api/v1/quick-actions/${encodeURIComponent(actionId)}`, {
+            headers: { Authorization: `Bearer ${authToken}` }
+        });
+        if (!response.ok) throw new Error(`Ошибка загрузки шаблона (${response.status}).`);
+        return await response.json();
+    } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
+        console.error('Загрузка шаблона быстрого действия не удалась:', error);
+        return null;
+    }
+}
+
+async function apiGetReference(referenceType) {
+    if (!authToken) return null;
+    try {
+        const response = await fetch(`${API_BASE}/api/v1/references/${encodeURIComponent(referenceType)}`, {
+            headers: { Authorization: `Bearer ${authToken}` }
+        });
+        if (!response.ok) throw new Error(`Ошибка загрузки справочника (${response.status}).`);
+        return await response.json();
+    } catch (error) {
+        lastApiError = error instanceof TypeError
+            ? `Не удалось связаться с API по адресу ${API_BASE}.`
+            : error.message;
+        console.error('Загрузка справочника не удалась:', error);
         return null;
     }
 }
@@ -405,25 +563,69 @@ function apiLogout() {
     authToken = null;
     currentUser = null;
     localStorage.removeItem('routedesk_token');
+    const roleSelector = document.getElementById('roleSel');
+    if (roleSelector) roleSelector.disabled = false;
+    const roleContext = document.getElementById('roleContext');
+    if (roleContext) roleContext.textContent = 'Демо-кабинеты доступны без входа. Заявки могут подавать студенты, сотрудники и гости.';
+    const resetDemoButton = document.querySelector('button[onclick="resetDemoData()"]');
+    if (resetDemoButton) resetDemoButton.hidden = false;
+    const dataStatus = document.getElementById('demoStorageStatus');
+    if (dataStatus) dataStatus.textContent = 'Демо-данные · сохраняются в этом браузере';
 }
 
-// Инициализация при загрузке страницы
-window.addEventListener('DOMContentLoaded', async () => {
+async function restoreSavedSession() {
     const apiConnected = await checkAPIConnection();
-    
-    if (apiConnected && authToken) {
-        await loadUserInfo();
-        console.log('🔗 Интеграция с API активна');
-    } else {
-        console.log('💻 Работа в демо-режиме (без API)');
+    const status = document.getElementById('apiConnectionStatus');
+
+    if (!apiConnected) {
+        if (status) {
+            status.textContent = authToken
+                ? 'Backend недоступен. Сохранённая сессия не удалена; временно доступен локальный режим.'
+                : 'Backend недоступен. Используется локальная модель и демо-сохранение.';
+        }
+        await window.loadQuickActions?.();
+        return;
     }
-});
+
+    if (authToken) {
+        if (status) status.textContent = 'Проверяю сохранённую сессию…';
+        if (!await loadUserInfo()) {
+            apiLogout();
+            if (status) status.textContent = 'Сессия истекла. Войдите снова, чтобы использовать серверную модель и сохранять заявки.';
+            await window.loadQuickActions?.();
+            return;
+        }
+        const user = currentUser;
+        if (status) status.textContent = `Подключено к backend · ${user.full_name} · роль: ${user.role}`;
+        await Promise.all([
+            window.refreshServerTickets?.(),
+            window.refreshServerNotifications?.(),
+            window.refreshEmployeeDashboard?.(),
+            window.loadQuickActions?.()
+        ]);
+        console.log('🔗 Интеграция с API активна');
+        return;
+    }
+
+    if (status) status.textContent = 'API доступен. Войдите, чтобы использовать серверную модель ai-forever/sbert_large_nlu_ru и сохранять заявки.';
+    await window.loadQuickActions?.();
+    console.log('💻 Работа в демо-режиме (без входа)');
+}
+
+if (document.readyState === 'complete') {
+    window.setTimeout(() => void restoreSavedSession(), 0);
+} else {
+    window.addEventListener('load', () => void restoreSavedSession(), { once: true });
+}
 
 // Экспортируем функции для использования в основном скрипте
 window.RouteDeskAPI = {
     login: apiLogin,
     classify: apiClassify,
     createTicket: apiCreateTicket,
+    getQuickActions: apiGetQuickActions,
+    getQuickAction: apiGetQuickAction,
+    getReference: apiGetReference,
     getTickets: apiGetTickets,
     acceptTicket: apiAcceptTicket,
     assignTicket: apiAssignTicket,
@@ -434,10 +636,12 @@ window.RouteDeskAPI = {
     getActivity: apiGetActivity,
     getExecutors: apiGetExecutors,
     getProblemInsights: apiGetProblemInsights,
+    resolveManagerAssistantIntent: apiResolveManagerAssistantIntent,
+    askManagerAssistant: apiAskManagerAssistant,
     getNotifications: apiGetNotifications,
     markNotificationRead: apiMarkNotificationRead,
     getCurrentUser: () => currentUser,
     getLastError: () => lastApiError,
     logout: apiLogout,
-    isConnected: () => !!authToken
+    isConnected: () => !!authToken && !!currentUser
 };

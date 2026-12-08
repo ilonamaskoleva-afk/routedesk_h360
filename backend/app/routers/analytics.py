@@ -1,15 +1,128 @@
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from backend.app.database import get_db
+from backend.app.core.config import settings
 from backend.app.core.security import get_current_user, require_roles
 from backend.app.models.entities import Ticket, Department, TicketHistory, User
+from backend.app.schemas.dto import ManagerAssistantQuestionIn
 from backend.app.services.dispatch import build_executor_scores, score_departments
+from backend.app.services.manager_assistant import resolve_manager_intent
+from backend.app.services.manager_llm import ManagerLLMError, generate_manager_answer
 from backend.app.services.problem_analytics import build_problem_insights
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
+
+
+@router.post("/assistant/intent")
+def manager_assistant_intent(
+    data: ManagerAssistantQuestionIn,
+    _user: User = Depends(require_roles("manager")),
+):
+    try:
+        return resolve_manager_intent(data.question)
+    except (ImportError, OSError, RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail=f"Assistant language model unavailable: {exc}") from exc
+
+
+@router.post("/assistant/chat")
+def manager_assistant_chat(
+    data: ManagerAssistantQuestionIn,
+    _user: User = Depends(require_roles("manager")),
+    db: Session = Depends(get_db),
+):
+    ticket_rows = db.query(
+        Ticket.id,
+        Ticket.category,
+        Ticket.status,
+        Ticket.priority,
+        Ticket.department_id,
+        Ticket.created_at,
+        Ticket.updated_at,
+    ).all()
+    departments = db.query(Department.category, Department.name).all()
+    rerouted_ticket_ids = {
+        ticket_id
+        for (ticket_id,) in db.query(TicketHistory.ticket_id).filter(
+            TicketHistory.event_type == "rerouted"
+        ).all()
+    }
+
+    counts = {}
+    now = datetime.now(timezone.utc)
+    stale_open = 0
+    urgent_open = 0
+    for row in ticket_rows:
+        category = row.category or "Не определена"
+        bucket = counts.setdefault(category, {
+            "tickets": 0,
+            "open": 0,
+            "resolved": 0,
+            "high_or_urgent_open": 0,
+            "stale_open_72h": 0,
+            "reroutes": 0,
+        })
+        bucket["tickets"] += 1
+        is_open = row.status != "resolved"
+        if is_open:
+            bucket["open"] += 1
+            if row.priority in {"high", "urgent"}:
+                bucket["high_or_urgent_open"] += 1
+                urgent_open += 1
+            updated_at = row.updated_at or row.created_at
+            if updated_at:
+                if updated_at.tzinfo is None:
+                    updated_at = updated_at.replace(tzinfo=timezone.utc)
+                if (now - updated_at).total_seconds() >= 72 * 3600:
+                    bucket["stale_open_72h"] += 1
+                    stale_open += 1
+        else:
+            bucket["resolved"] += 1
+        if row.id in rerouted_ticket_ids:
+            bucket["reroutes"] += 1
+
+    department_context = [
+        {
+            "category": category,
+            "department": name,
+            **counts.get(category, {
+                "tickets": 0,
+                "open": 0,
+                "resolved": 0,
+                "high_or_urgent_open": 0,
+                "stale_open_72h": 0,
+                "reroutes": 0,
+            }),
+        }
+        for category, name in departments
+    ]
+    context = {
+        "total_tickets": len(ticket_rows),
+        "open_tickets": sum(item["open"] for item in counts.values()),
+        "resolved_tickets": sum(item["resolved"] for item in counts.values()),
+        "high_or_urgent_open": urgent_open,
+        "stale_open_72h": stale_open,
+        "departments": department_context,
+        "category_totals": counts,
+        "department_responsibilities": {
+            "IT": (
+                "рабочие компьютеры и периферия, программы, сеть, почта, доступы "
+                "и оборудование аудиторий"
+            ),
+            "АХО": "помещения, мебель, освещение, сантехника и хозяйственное обслуживание",
+            "Кадры": "кадровые документы, отпуска и справки",
+            "Бухгалтерия": "расчёты, выплаты и бухгалтерские документы",
+            "Учебный отдел": "расписание, ведомости и учебные обращения",
+        },
+    }
+    try:
+        answer = generate_manager_answer(data.question, context)
+    except ManagerLLMError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return {"answer": answer, "model": settings.manager_llm_model, "provider": "ollama-local"}
+
 
 @router.get("/overview")
 def overview(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -50,8 +163,11 @@ def departments(user: User = Depends(require_roles("manager")), db: Session = De
 
 
 @router.get("/executors")
-def executors(user: User = Depends(require_roles("manager")), db: Session = Depends(get_db)):
-    workers = (
+def executors(
+    user: User = Depends(require_roles("manager", "executor")),
+    db: Session = Depends(get_db),
+):
+    workers = [user] if user.role == "executor" else (
         db.query(User)
         .filter(User.role == "executor")
         .order_by(User.department_id, User.full_name)
