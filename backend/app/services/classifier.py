@@ -129,31 +129,37 @@ def _has_request_cue(text: str) -> bool:
     )
 
 
-def classify_text(text: str, mode: str | None = None) -> dict[str, Any]:
-    selected_mode = (mode or settings.classifier_mode).strip().lower()
+def _run_classifier(text: str, selected_mode: str) -> dict[str, Any]:
     if selected_mode == "smart":
         try:
             from backend.app.services.smart_classifier import classify_smart
-            result = classify_smart(text)
+            return classify_smart(text)
         except (ImportError, OSError, RuntimeError, ValueError) as exc:
             raise ClassifierError(f"Transformer classifier could not be loaded: {exc}") from exc
-    elif selected_mode == "rubert":
+    if selected_mode == "rubert":
         try:
             from backend.app.services.fine_tuned_classifier import classify_finetuned
-            result = classify_finetuned(text)
+            return classify_finetuned(text)
         except (ImportError, OSError, RuntimeError, ValueError) as exc:
             raise ClassifierError(f"Fine-tuned RuBERT classifier could not be loaded: {exc}") from exc
-    elif selected_mode == "baseline":
-        result = _baseline(text)
-    else:
-        raise ClassifierError(f"Unsupported classifier mode: {selected_mode}")
+    if selected_mode == "baseline":
+        return _baseline(text)
+    raise ClassifierError(f"Unsupported classifier mode: {selected_mode}")
 
+
+def _finalize(result: dict[str, Any], text: str, selected_mode: str) -> dict[str, Any]:
     from backend.app.services.smart_classifier import extract_request_details
 
     details = extract_request_details(text)
     result.setdefault("object", details["object"])
     result.setdefault("location", details["location"])
     result["service_type"] = service_type_for(result.get("category"), text)
+    if not result.get("suggested_priority"):
+        try:
+            from backend.app.services.smart_classifier import _suggest_priority
+            result["suggested_priority"] = _suggest_priority(text)
+        except (ImportError, OSError, RuntimeError, ValueError):
+            result["suggested_priority"] = "normal"
     similarity = result.get("similarity_score")
     margin = result.get("score_margin")
     # The SBERT similarity and margin are only meaningful for the smart classifier.
@@ -184,3 +190,25 @@ def classify_text(text: str, mode: str | None = None) -> dict[str, Any]:
     result["needs_review"] = bool(result["needs_review"])
     result["text_hash"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
     return result
+
+
+def classify_text(text: str, mode: str | None = None) -> dict[str, Any]:
+    selected_mode = (mode or settings.classifier_mode).strip().lower()
+    return _finalize(_run_classifier(text, selected_mode), text, selected_mode)
+
+
+def classify_text_with_fallback(text: str, mode: str | None = None) -> dict[str, Any]:
+    """Классифицирует текст; при недоступности модели откатывается на keyword-baseline.
+
+    Создание заявки и предпросмотр классификации не должны падать из-за проблем с моделью.
+    """
+    selected_mode = (mode or settings.classifier_mode).strip().lower()
+    if selected_mode in {"smart", "rubert"}:
+        try:
+            result = _run_classifier(text, selected_mode)
+        except ClassifierError:
+            result = _baseline(text)
+            result["fallback"] = True
+            result["model_name"] = f"{result['model_name']} (fallback)"
+        return _finalize(result, text, selected_mode)
+    return classify_text(text, selected_mode)

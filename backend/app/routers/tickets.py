@@ -6,9 +6,9 @@ from backend.app.database import get_db
 from backend.app.models.entities import User, Ticket, TicketHistory, Department, AIPrediction, Notification
 from backend.app.schemas.dto import TicketCreate, TicketOut, TicketAction, TicketReroute
 from backend.app.core.security import get_current_user, require_roles
+# classify_text здесь — fallback-версия: создание заявки не должно падать из-за модели.
 from backend.app.services.classifier import (
-    classify_text,
-    ClassifierError,
+    classify_text_with_fallback as classify_text,
     CATEGORIES,
     service_type_for,
 )
@@ -25,7 +25,7 @@ def ticket_to_out(t: Ticket, recommended_assignee: dict | None = None):
         status=t.status, department=t.department.name if t.department else None,
         confidence=t.confidence, author_id=t.author_id, assignee_id=t.assignee_id,
         source=t.source, quick_action_id=t.quick_action_id, sla_hours=t.sla_hours,
-        location=t.location, device_id=t.device_id,
+        location=t.location, device_id=t.device_id, suggested_priority=t.suggested_priority,
         recommended_assignee=recommended_assignee,
         created_at=t.created_at, updated_at=t.updated_at, resolved_at=t.resolved_at
     )
@@ -100,10 +100,7 @@ def create_ticket(data: TicketCreate, user: User = Depends(get_current_user), db
         data.use_ai or data.source in {"quick_action_modified", "text_input", "ai_classified"}
     )
     if should_classify:
-        try:
-            prediction = classify_text(data.description)
-        except ClassifierError as exc:
-            raise HTTPException(status_code=503, detail=str(exc))
+        prediction = classify_text(data.description)
         if prediction["request_status"] == "off_topic":
             raise HTTPException(
                 status_code=422,
@@ -123,7 +120,8 @@ def create_ticket(data: TicketCreate, user: User = Depends(get_current_user), db
     ticket = Ticket(
         author_id=user.id, description=data.description, category=category,
         priority=data.priority, status="new", department_id=department.id if department else None,
-        confidence=prediction["confidence"] if prediction and prediction["category"] == category else None,
+        confidence=prediction["confidence"] if prediction else None,
+        suggested_priority=prediction.get("suggested_priority") if prediction else None,
         source=data.source or ("ai_classified" if data.use_ai else "text_input"),
         quick_action_id=data.quick_action_id,
         sla_hours=data.sla_hours,
