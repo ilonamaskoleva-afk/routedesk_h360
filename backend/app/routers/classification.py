@@ -4,7 +4,8 @@ from backend.app.database import get_db
 from backend.app.schemas.dto import ClassifyIn, ClassifyOut
 from backend.app.core.security import get_current_user
 from backend.app.models.entities import User, Department
-from backend.app.services.classifier import classify_text, ClassifierError
+# classify_text здесь — fallback-версия: предпросмотр не должен падать из-за модели.
+from backend.app.services.classifier import classify_text_with_fallback as classify_text
 from backend.app.services.dispatch import recommend_executor
 
 router = APIRouter(prefix="/api", tags=["AI"])
@@ -17,10 +18,7 @@ def classify(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    try:
-        result = classify_text(data.text)
-    except ClassifierError as exc:
-        raise HTTPException(status_code=503, detail=str(exc))
+    result = classify_text(data.text)
     if result["request_status"] == "off_topic":
         result["category"] = None
         result["department"] = "Не направляется исполнителю"

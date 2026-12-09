@@ -75,6 +75,7 @@ class TicketOut(BaseModel):
     category: str
     service_type: str | None = None
     priority: str
+    suggested_priority: str | None = None
     status: str
     department: str | None
     confidence: float | None
