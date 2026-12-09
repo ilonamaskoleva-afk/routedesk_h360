@@ -30,6 +30,18 @@ def ticket_to_out(t: Ticket, recommended_assignee: dict | None = None):
         created_at=t.created_at, updated_at=t.updated_at, resolved_at=t.resolved_at
     )
 
+def ensure_ticket_access(ticket: Ticket, user: User) -> None:
+    """Автор, исполнитель своего отдела или руководитель имеют доступ к заявке."""
+    if user.role == "manager":
+        return
+    if user.role == "executor":
+        if ticket.department_id is not None and ticket.department_id == user.department_id:
+            return
+        raise HTTPException(status_code=403, detail="Ticket belongs to another department")
+    if user.role == "employee" and ticket.author_id == user.id:
+        return
+    raise HTTPException(status_code=403, detail="Access to this ticket is denied")
+
 def notify_department(db: Session, ticket: Ticket, department: Department, event_type: str, message: str):
     recipients = db.query(User).filter(or_(
         and_(User.role == "executor", User.department_id == department.id),
@@ -176,6 +188,7 @@ def get_ticket(ticket_id: int, user: User = Depends(get_current_user), db: Sessi
     t = db.get(Ticket, ticket_id)
     if not t:
         raise HTTPException(status_code=404, detail="Ticket not found")
+    ensure_ticket_access(t, user)
     recommendation = recommend_executor(db, t.department_id) if user.role == "manager" else None
     return ticket_to_out(t, recommendation)
 
@@ -264,6 +277,11 @@ def reroute(
 def resolve(ticket_id: int, data: TicketAction, user: User = Depends(require_roles("executor", "manager")), db: Session = Depends(get_db)):
     t = db.get(Ticket, ticket_id)
     if not t: raise HTTPException(status_code=404, detail="Ticket not found")
+    ensure_ticket_access(t, user)
+    if t.status == "resolved":
+        raise HTTPException(status_code=409, detail="Ticket is already resolved")
+    if t.status != "in_progress":
+        raise HTTPException(status_code=409, detail="Only tickets in progress can be resolved")
     t.status = "resolved"
     t.resolved_at = datetime.now(timezone.utc)
     db.add(TicketHistory(ticket_id=t.id, actor_id=user.id, event_type="resolved", details=data.reason or "Заявка решена"))
