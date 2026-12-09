@@ -22,6 +22,7 @@ app.add_middleware(
 
 @app.on_event("startup")
 def startup():
+    settings.validate_secrets()
     Base.metadata.create_all(bind=engine)
     ticket_columns = {column["name"] for column in inspect(engine).get_columns("tickets")}
     ticket_additions = {

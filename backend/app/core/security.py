@@ -17,14 +17,19 @@ def hash_password(password: str) -> str:
 def verify_password(password: str, hashed: str) -> bool:
     return pwd_context.verify(password, hashed)
 
+def _jwt_secret() -> str:
+    if not settings.jwt_secret:
+        raise RuntimeError("JWT_SECRET не настроен: задайте переменную окружения JWT_SECRET.")
+    return settings.jwt_secret
+
 def create_access_token(user_id: int) -> str:
     expires = datetime.now(timezone.utc) + timedelta(minutes=settings.jwt_expire_minutes)
-    return jwt.encode({"sub": str(user_id), "exp": expires}, settings.jwt_secret, algorithm="HS256")
+    return jwt.encode({"sub": str(user_id), "exp": expires}, _jwt_secret(), algorithm="HS256")
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
     error = HTTPException(status_code=401, detail="Invalid or expired token")
     try:
-        payload = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
+        payload = jwt.decode(token, _jwt_secret(), algorithms=["HS256"])
         user_id = int(payload["sub"])
     except (JWTError, KeyError, ValueError):
         raise error

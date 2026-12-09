@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: routedesk
       POSTGRES_USER: routedesk
-      POSTGRES_PASSWORD: routedesk_dev_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required - see .env.example}
     ports:
       - "5432:5432"
     volumes:
@@ -23,10 +23,10 @@ services:
       dockerfile: backend/Dockerfile
     container_name: routedesk-api
     environment:
-      DATABASE_URL: postgresql+psycopg://routedesk:routedesk_dev_password@db:5432/routedesk
-      JWT_SECRET: development-only-change-me-in-production
-      JWT_EXPIRE_MINUTES: "720"
-      DEMO_PASSWORD: demo12345
+      DATABASE_URL: postgresql+psycopg://routedesk:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required - see .env.example}@db:5432/routedesk
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required - see .env.example}
+      JWT_EXPIRE_MINUTES: "480"
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?DEMO_PASSWORD is required - see .env.example}
       CLASSIFIER_MODE: ${CLASSIFIER_MODE:-smart}
       TRANSFORMER_MODEL_NAME: ai-forever/sbert_large_nlu_ru
       TRANSFORMER_DEVICE: cpu
